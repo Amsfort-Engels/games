@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Daily Fake</title>
+<style>
+:root{--paper:#f6f1e4;--ink:#1c1a17;--soft:#6b6457;--red:#c0392b;--green:#1e7a46;--gold:#e8b93e;--line:#cfc6b2;--card:#fffdf6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 Georgia,"Times New Roman",serif}
+#app{max-width:760px;margin:0 auto;padding:14px 16px 60px}
+button{font:inherit;color:inherit;cursor:pointer}
+.mast{text-align:center;border-bottom:4px double var(--ink);padding:10px 0 8px;margin-bottom:6px}
+.mast h1{font-size:2.5rem;letter-spacing:.02em;margin:0;line-height:1.05}
+.mast .sub{font:.72rem/1.3 "Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-top:4px}
+.ticker{font-style:italic;text-align:center;color:var(--soft);padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:14px;min-height:2.4em}
+.ticker b{font-style:normal;color:var(--red);font-family:"Helvetica Neue",Arial,sans-serif;font-size:.7rem;letter-spacing:.12em;margin-right:6px}
+h2{font-size:1.25rem;margin:22px 0 8px;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.press{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:.9rem}
+.press b{font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:12px 14px;box-shadow:0 4px 0 var(--ink)}
+.card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.card .k{font:.7rem/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.card .t{font-weight:bold;font-size:1.1rem;margin:2px 0}
+.card .d{font-size:.9rem;color:var(--soft)}
+.stars{color:var(--gold);letter-spacing:2px;font-size:1rem;-webkit-text-stroke:.5px #9a7a1c}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:7px 14px;font:.92rem "Helvetica Neue",Arial,sans-serif;min-height:42px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:12px 20px;font:bold 1rem "Helvetica Neue",Arial,sans-serif;min-height:48px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.4}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 12px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:.9rem}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;background:var(--ink)}
+.q{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:18px 16px}
+.q .ask{font:.78rem "Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+.q .big{font-size:1.7rem;font-weight:bold;line-height:1.25;margin-bottom:6px}
+.q .sent{font-size:1.25rem;line-height:1.5;margin-bottom:6px}
+.q .sent u{text-decoration:none;border-bottom:3px solid var(--ink);padding:0 22px;margin:0 2px}
+.q .base{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--soft);font-size:.95rem}
+.say{background:none;border:0;font-size:1.2rem;padding:4px 8px;vertical-align:middle}
+.ans{display:grid;gap:8px;margin-top:14px}
+.a{text-align:left;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:12px 14px;font-size:1.05rem;min-height:50px}
+.a.right{background:#dff3e6;border-color:var(--green)}.a.wrong{background:#fbe1dc;border-color:var(--red)}.a:disabled{opacity:1;cursor:default}.a.dim{opacity:.5}
+.type{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.type input{flex:1;min-width:200px;font:1.15rem Georgia,serif;padding:11px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff}
+.stamp{display:inline-block;font:bold .85rem "Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;border:3px solid;border-radius:6px;padding:3px 10px;transform:rotate(-3deg);margin:14px 0 6px}
+.stamp.ok{color:var(--green)}.stamp.no{color:var(--red)}.stamp.near{color:#a06a00}
+.fb{margin-top:4px}.fb .why{color:var(--soft);font-size:.98rem;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.result{text-align:center;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:22px 16px}
+.result .n{font-size:3rem;font-weight:bold;line-height:1}
+.result .stars{font-size:2rem}
+.miss{text-align:left;margin:14px auto 0;max-width:460px;padding:0;list-style:none}.miss li{border-top:1px solid var(--line);padding:6px 2px;display:flex;justify-content:space-between;gap:12px}
+.note{font-size:.9rem;color:var(--soft)}
+.rule{background:var(--card);border-left:5px solid var(--ink);padding:8px 12px;margin:8px 0;font-size:.98rem}
+table.v{border-collapse:collapse;width:100%;font-size:.98rem}table.v td{border-bottom:1px solid var(--line);padding:4px 6px}
+@media (max-width:520px){.mast h1{font-size:1.9rem}.q .big{font-size:1.4rem}.q .sent{font-size:1.1rem}.top{font-size:.8rem}.top .btn{padding:8px 12px;min-height:40px;white-space:nowrap}.top span:last-child{white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ===================================================================
+   THE DAILY FAKE: practice for "Fake news" (year 3, vmbo-gt), about B1.
+   Words both ways, irregular verbs, past simple or past continuous, linking words.
+   The word list, verb list and linking words follow the pupils' booklet.
+   Every practice sentence below was written for this app.
+   One file. Nothing is sent anywhere. Progress stays on this device.
+   =================================================================== */
+
+/* ---------- WORDS: [English, Dutch (variants split by |), set] ---------- */
+const WORDS = [
+ ["craze","gekte",1],["take part in","deelnemen aan",1],["sighting","waarneming",1],["flying saucer","vliegende schotel",1],["drift","drijven",1],["influence","beïnvloeden",1],["actually","eigenlijk",1],["in possession of","in bezit van",1],["prove","bewijzen",1],["suicide","zelfmoord",1],["invasion","invasie",1],["mass","massa",1],["interrupt","verstoren",1],["extraterrestrial","buitenaards",1],["rotate","ronddraaien",1],["beam of light","lichtstraal",1],["barn","schuur",1],["circumstances","omstandigheden",1],["turn out","blijken",1],["top","bovenkant",1],["across","in doorsnede",1],["calculate","berekenen",1],["employee","medewerker",1],["estimate","inschatten",1],["similar","soortgelijk",1],["wreckage","wrak",1],["tinfoil","aluminiumfolie",1],["disk","schijf",1],["kite","vlieger",1],["invert","omdraaien|omkeren",1],
+ ["sift through","doorzoeken",2],["involved with","betrokken bij",2],["be in on","meedoen",2],["janitor","conciërge",2],["explosion","explosie",2],["conspiracy","samenzwering",2],["device","apparaat",2],["demolition","sloop",2],["source","bron",2],["control","beheersen",2],["jet fuel","vliegtuigbrandstof",2],["awkward","ongemakkelijk",2],["cover a story","verslag doen van een verhaal",2],["basement","kelder",2],["elevator","lift",2],["relative","familielid",2],["debunk","ontmaskeren",2],["office equipment","kantooruitrusting",2],["be responsible for","verantwoordelijk zijn voor",2],["excuse","excuus",2],["Islamic","islamitisch",2],["convincing","overtuigend",2],
+ ["remarkable","merkwaardig|opvallend",3],["satirical","satirisch",3],["opinion","mening",3],["misleading","misleidend",3],["silly","gek",3],["crap","poep",3],["manure","mest",3],["container","bak",3],["fine","boete",3],["several","verschillende",3],["sentenced to","veroordeeld tot",3],["replace","vervangen",3],["content","inhoud",3],["immediately","onmiddellijk",3],["revenge","wraak",3],["vehicle","voertuig",3],
+ ["postpone","uitstellen",4],["predict","voorspellen",4],["glare at","boos kijken naar",4],["embarrassing","gênant",4],["inappropriate","ongepast",4],["whisper","gefluister",4],["jeopardise","in gevaar brengen",4],["wrap","inpakken",4],["harmless","ongevaarlijk",4],["allow","toestaan",4],["towel","handdoek",4],["bucket","emmer",4],["fart","scheet",4],["deny","ontkennen",4],["disturbance","verstoring",4],["unharmed","ongedeerd",4],["business","bedrijf",4],["elected","verkozen",4],["swear","vloeken",4],["animal species","diersoort",4],["baby stroller","kinderwagen",4],["ribbon","lintje",4],["dye","verven",4],["straight","recht",4],["silence","stilte",4],["pregnant","zwanger",4],["shrink","krimpen",4],["dust","stof",4],["claim","beweren",4],["suspicious","wantrouwend",4],["main","belangrijkste",4],["reliable","betrouwbaar",4],
+ ["besides","daarnaast",5],["especially","vooral|met name",5],["particularly","in het bijzonder",5],["regarding","betreffende",5],["despite","ondanks",5],["instead of","in plaats van",5],["though","hoewel",5],["although","hoewel",5],["since","aangezien",5],["as","aangezien",5],["due to","vanwege",5],["in order to","om",5],["only if","alleen als",5],["afterwards","daarna",5],["finally","uiteindelijk",5],["initially","aanvankelijk",5],["eventually","uiteindelijk",5],["while","terwijl",5],["so","dus",5],["next","vervolgens",5],["in the first place","in de eerste plaats",5],["also","ook",5],["as well","ook",5],["such as","zoals",5],["like","zoals",5],["for example","bijvoorbeeld",5],["but","maar",5],["because","omdat",5],["if","als",5],["when","als|wanneer|toen",5],["or","of",5],["and","en",5]
+].map(([en, nl, set]) => ({ en, nl: nl.split("|"), set }));
+const SETS = { 1: "Lesson 1", 2: "Lesson 2", 3: "Lesson 3", 4: "More words", 5: "Linking words", 0: "All words" };
+
+/* ---------- IRREGULAR VERBS: [base, past simple (accepted forms), shown answer] ---------- */
+const VERBS = [
+ ["be",["was","were","was/were","was / were","was were","was or were"],"was / were"],["bend",["bent"]],["bend down",["bent down"]],["begin",["began"]],["become",["became"]],["blow",["blew"]],["build",["built"]],["burst",["burst"]],["can",["could"]],["catch",["caught"]],["come",["came"]],["cost",["cost"]],["dig",["dug"]],["drive",["drove"]],["fall",["fell"]],["feel",["felt"]],["fight",["fought"]],["find",["found"]],["forget",["forgot"]],["fly",["flew"]],["get",["got"]],["give",["gave"]],["go",["went"]],["have",["had"]],["hear",["heard"]],["hide",["hid"]],["hit",["hit"]],["hold",["held"]],["hold out",["held out"]],["hurt",["hurt"]],["keep",["kept"]],["know",["knew"]],["kneel down",["knelt down","kneeled down"],"knelt down"],["lead back",["led back"]],["lose",["lost"]],["make",["made"]],["pay",["paid"]],
+ ["prove",["proved"],"proved", "Not “proven”: that is the past participle (it has proven). The booklet has a mistake here."],
+ ["quit",["quit"]],["rise",["rose"]],["run",["ran"]],["sit",["sat"]],["say",["said"]],["see",["saw"]],["stand up",["stood up"]],["take",["took"]],["teach",["taught"]],["tell",["told"]],["think",["thought"]],["throw",["threw"]],["wake",["woke"]],["wear",["wore"]],["win",["won"]],["write",["wrote"]]
+].map(([base, past, show, note]) => ({ base, past, show: show || past[0], note: note || "" }));
+
+/* ---------- PAST SIMPLE OR PAST CONTINUOUS ----------
+   choose: s = sentence with ___, o = options (FIRST is right), why
+   type:   s = sentence with ___, v = verb to use, a = accepted answers (first is shown), why            */
+const WHY = { one: "One finished action or moment in the past: past simple.", busy: "Something was going on for a while in the past: past continuous (was/were + -ing).", whileC: "After “while”, the long action that was going on: past continuous.", cut: "The short action that suddenly happened: past simple. The long action around it is past continuous.", back: "The background of the story, what was going on: past continuous.", row: "Actions that happened one after the other: past simple." };
+const TENSE_CHOOSE = [
+ { s: "While the pilot ___ over the mountains, he saw nine bright objects.", o: ["was flying", "flew", "is flying"], why: WHY.whileC },
+ { s: "The farmer ___ a strange noise at midnight and called the police.", o: ["heard", "was hearing", "hears"], why: WHY.row },
+ { s: "I ___ my teeth when the lights suddenly went out.", o: ["was brushing", "brushed", "brush"], why: WHY.busy },
+ { s: "The reporter ___ the story in ten minutes and sent it to her editor.", o: ["wrote", "was writing", "writes"], why: WHY.row },
+ { s: "What ___ at nine o'clock last night?", o: ["were you doing", "did you do", "are you doing"], why: WHY.busy },
+ { s: "The janitor was cleaning the basement when he ___ a secret door.", o: ["found", "was finding", "finds"], why: WHY.cut },
+ { s: "A cow ___ the election in a small town last week.", o: ["won", "was winning", "wins"], why: WHY.one },
+ { s: "Hundreds of people ___ at the sky when the ‘UFO’ landed. It was a kite.", o: ["were looking", "looked", "look"], why: WHY.busy },
+ { s: "We ___ dinner when my uncle started talking about aliens again.", o: ["were having", "had", "have"], why: WHY.busy },
+ { s: "The website ___ the misleading article after two hours.", o: ["removed", "was removing", "removes"], why: WHY.one },
+ { s: "It ___ hard that night, so nobody saw the man on the roof.", o: ["was raining", "rained", "rains"], why: WHY.back },
+ { s: "She dropped her phone and it ___.", o: ["broke", "was breaking", "breaks"], why: WHY.row },
+ { s: "While my brother ___ a video about a flat earth, I was doing my homework.", o: ["was watching", "watched", "watches"], why: WHY.whileC },
+ { s: "The police stopped the vehicle and ___ the driver a fine.", o: ["gave", "were giving", "give"], why: WHY.row },
+ { s: "Two students ___ a fake news site for a school project last year.", o: ["built", "were building", "build"], why: WHY.one },
+ { s: "The newsreader was reading the headlines when a dog ___ onto her desk.", o: ["jumped", "was jumping", "jumps"], why: WHY.cut },
+ { s: "At midnight the employees ___ still ___ through the documents.", o: ["were … sifting", "did … sift", "are … sifting"], why: WHY.busy },
+ { s: "My neighbour ___ she saw a flying saucer above the barn.", o: ["said", "was saying", "says"], why: WHY.one }
+];
+const TENSE_TYPE = [
+ { s: "The twins ___ when the photographer arrived.", v: "sleep", a: ["were sleeping"], why: WHY.busy },
+ { s: "Somebody ___ a bucket of water over the minister.", v: "throw", a: ["threw"], why: WHY.one },
+ { s: "I ___ the headline, so I checked the source.", v: "not / believe", a: ["didn't believe", "did not believe", "didnt believe"], why: WHY.one + " The negative is “didn't” + the verb." },
+ { s: "The reporter ___ the missing dog in a basement.", v: "find", a: ["found"], why: WHY.one },
+ { s: "While they ___ for the bus, a ‘flying saucer’ flew over the school.", v: "wait", a: ["were waiting"], why: WHY.whileC },
+ { s: "He ___ his password and could not log in.", v: "forget", a: ["forgot"], why: WHY.row },
+ { s: "My teacher ___ to school when she heard the news on the radio.", v: "drive", a: ["was driving"], why: WHY.busy },
+ { s: "The lottery winner ___ his job the next day.", v: "quit", a: ["quit"], why: WHY.one },
+ { s: "At eight o'clock last night, I ___ a story about a talking horse.", v: "read", a: ["was reading"], why: WHY.busy },
+ { s: "The balloon ___ with a loud bang.", v: "burst", a: ["burst"], why: WHY.one },
+ { s: "In the photo the dog ___ sunglasses, so I knew it was fake.", v: "wear", a: ["was wearing"], why: WHY.back },
+ { s: "She ___ everyone that the story was true.", v: "tell", a: ["told"], why: WHY.one },
+ { s: "The students ___ about the article when the teacher walked in.", v: "talk", a: ["were talking"], why: WHY.busy },
+ { s: "The man ___ the fine and went home.", v: "pay", a: ["paid"], why: WHY.row },
+ { s: "It was a quiet evening. The wind ___ and the cows were sleeping.", v: "blow", a: ["was blowing"], why: WHY.back },
+ { s: "The editor ___ the story was silly, but she printed it.", v: "think", a: ["thought"], why: WHY.one },
+ { s: "A journalist ___ my grandfather while he was feeding the chickens.", v: "interrupt", a: ["interrupted"], why: WHY.cut },
+ { s: "They ___ the truth until the next morning.", v: "not / know", a: ["didn't know", "did not know", "didnt know"], why: WHY.one + " The negative is “didn't” + the verb." }
+];
+
+/* ---------- LINKING WORDS: s = sentence with ___, o = options (FIRST is right) ---------- */
+const LINK = [
+ { s: "The photo looked real, ___ it was made with AI.", o: ["but", "so", "because", "such as"] },
+ { s: "Always check the source ___ you can't trust everything online.", o: ["because", "but", "instead of", "despite"] },
+ { s: "The story went viral ___ the fact that it was completely false.", o: ["despite", "due to", "although", "in order to"] },
+ { s: "___ a mistake in the first article, the newspaper had to say sorry.", o: ["Due to", "Despite", "Although", "Besides"] },
+ { s: "Read the article first. ___, check who wrote it.", o: ["Next", "Although", "Since", "Such as"] },
+ { s: "He shared the video ___ checking it first.", o: ["instead of", "despite", "in order to", "as well"] },
+ { s: "___ she knew the headline was fake, she still clicked on it.", o: ["Although", "Because", "Besides", "Due to"] },
+ { s: "I'll believe it ___ I see a reliable source.", o: ["only if", "despite", "such as", "afterwards"] },
+ { s: "They used a misleading photo ___ get more clicks.", o: ["in order to", "instead of", "due to", "although"] },
+ { s: "There are many silly conspiracies, ___ the idea that birds are robots.", o: ["such as", "so", "though", "only if"] },
+ { s: "___, the building was a bank. Now it is a newsroom.", o: ["Initially", "Eventually", "Besides", "Afterwards"] },
+ { s: "The journalist asked questions for hours and ___ the minister told the truth.", o: ["eventually", "initially", "especially", "regarding"] },
+ { s: "We watched the news and ___ we talked about it.", o: ["afterwards", "despite", "since", "such as"] },
+ { s: "I got an email ___ my article about UFOs.", o: ["regarding", "despite", "although", "in order to"] },
+ { s: "___ it was getting late, the editor sent everyone home.", o: ["As", "Despite", "Besides", "Next"] },
+ { s: "Teenagers, ___ those who are online a lot, see fake news every day.", o: ["particularly", "afterwards", "although", "in order to"] },
+ { s: "The site is funny. ___, it is free.", o: ["Besides", "Despite", "Although", "Instead of"] },
+ { s: "A dog jumped onto the desk ___ the newsreader was talking.", o: ["while", "so", "such as", "despite"] },
+ { s: "The video was fake, ___ nobody was really in danger.", o: ["so", "because", "although", "if"] },
+ { s: "___ nobody checked the facts, the lie spread quickly.", o: ["Since", "Despite", "Besides", "Afterwards"] },
+ { s: "Is this headline real ___ fake?", o: ["or", "so", "as well", "but"] },
+ { s: "My grandmother believed the story. My teacher believed it ___.", o: ["as well", "such as", "despite", "in order to"] },
+ { s: "What would you do ___ you saw a flying saucer?", o: ["if", "so", "despite", "such as"] },
+ { s: "___, I don't believe you. And in the second place, I was there myself.", o: ["In the first place", "Afterwards", "Eventually", "Such as"] },
+ { s: "You can find fake stories in many places, ___ on social media.", o: ["for example", "instead of", "although", "only if"] },
+ { s: "The article is short. It is ___ very clear.", o: ["also", "as well", "such as", "despite"] },
+ { s: "After three weeks of work, the reporters ___ found the truth.", o: ["finally", "initially", "regarding", "besides"] },
+ { s: "I was scared, ___ I knew it was only a kite.", o: ["though", "so", "due to", "in order to"] },
+ { s: "It's a good story, ___ the ending.", o: ["especially", "afterwards", "although", "in order to"] },
+ { s: "He loved strange stories ___ the one about the cow that won an election.", o: ["like", "so", "despite", "only if"] }
+];
+
+const TICKER = ["Cow elected mayor, promises more grass", "Local man proves the moon is “quite far away”", "Goat spotted in jacuzzi, denies everything", "Scientists estimate Mondays are 40% longer", "Flying saucer turns out to be a very large pizza", "Teacher claims she read every word of your essay", "Pigeon steals forty-one stroopwafels, remains unharmed", "Kite reported as UFO for the ninth time this week", "Homework eaten by dog: source not reliable, experts say", "Town postpones roundabout art until further notice"];
+const RANKS = [[0, "Intern"], [4, "Junior reporter"], [9, "Reporter"], [15, "Fact-checker"], [22, "Editor"], [30, "Editor-in-chief"]];
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mem = {};
+const store = { get(k, d) { try { const v = localStorage.getItem("fakenews." + k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch (e) { return k in mem ? mem[k] : d; } }, set(k, v) { mem[k] = v; try { localStorage.setItem("fakenews." + k, JSON.stringify(v)); } catch (e) {} } };
+/* Typed answers: capitals, extra spaces, a full stop at the end and “to ” in front do not matter. Accents are forgiven (gênant = genant). */
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘`]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?,;]+$/g, "").trim().replace(/^to /, "");
+function dist(a, b) { const m = a.length, n = b.length; if (Math.abs(m - n) > 1) return 2; const d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+/* right = exact match with an accepted answer; near = one letter off in a word of five letters or more */
+function judge(typed, accepted) { const t = norm(typed); if (!t) return "empty"; const acc = accepted.map(norm); if (acc.includes(t)) return "right"; return acc.some(a => a.length >= 5 && dist(t, a) === 1) ? "near" : "wrong"; }
+function say(text) { try { const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+
+/* ---------- what counts as right for a word, both ways ---------- */
+const enFor = w => WORDS.filter(x => x.nl.some(n => w.nl.includes(n))).map(x => x.en);   /* “hoewel” may be though or although */
+const nlFor = w => w.nl;
+
+/* ---------- building a round ---------- */
+const S = { wset: store.get("wset", 1), wdir: store.get("wdir", "en-nl"), wmode: store.get("wmode", "choose") };
+let R = null;
+const missed = () => store.get("missed", {});
+function pickWords(set, n) { const pool = WORDS.filter(w => set === 0 || w.set === set), m = missed(); return shuffle(pool).sort((a, b) => (m[b.en] || 0) - (m[a.en] || 0)).slice(0, Math.min(n * 2, pool.length)).sort(() => Math.random() - .5).slice(0, n); }
+function wordItem(w, dir, mode) {
+  const pool = WORDS.filter(x => x.set === w.set && x.en !== w.en);
+  if (dir === "en-nl") { const others = shuffle(Array.from(new Set(pool.filter(x => !x.nl.some(n => w.nl.includes(n))).map(x => x.nl[0])))).slice(0, 3);
+    return { kind: mode, tag: "word", key: w.en, ask: "What is this in Dutch?", big: w.en, speak: w.en, options: mode === "choose" ? shuffle([w.nl[0]].concat(others)) : null, right: w.nl[0], accepted: nlFor(w), show: w.nl.join(" / "), why: "" }; }
+  const others = shuffle(pool.filter(x => !enFor(w).includes(x.en))).slice(0, 3).map(x => x.en);
+  return { kind: mode, tag: "word", key: w.en, ask: "What is this in English?", big: w.nl.join(" / "), options: mode === "choose" ? shuffle([w.en].concat(others)) : null, right: w.en, accepted: enFor(w), show: enFor(w).join(" / "), speakAfter: w.en, why: "" };
+}
+const verbItem = v => ({ kind: "type", tag: "verb", key: "v:" + v.base, ask: "Type the past simple", big: v.base, speak: v.base, accepted: v.past, show: v.show, right: v.past[0], why: v.base + " → " + v.show + (v.note ? ". " + v.note : "") });
+const gap = s => esc(s).replace(/___/g, "<u></u>");
+const tenseChoose = t => ({ kind: "choose", tag: "tense", key: "t:" + t.s, ask: "Past simple or past continuous?", sent: gap(t.s), options: shuffle(t.o), right: t.o[0], show: t.o[0], why: t.why });
+const tenseType = t => ({ kind: "type", tag: "tense", key: "t:" + t.s, ask: "Type the verb in the right past form", sent: gap(t.s), base: "verb: " + t.v, accepted: t.a, right: t.a[0], show: t.a[0], why: t.why });
+const linkItem = l => { const w = WORDS.find(x => x.set === 5 && x.en.toLowerCase() === l.o[0].toLowerCase()); return { kind: "choose", tag: "link", key: "l:" + l.s, ask: "Which linking word fits?", sent: gap(l.s), options: shuffle(l.o), right: l.o[0], show: l.o[0], why: w ? l.o[0].toLowerCase() + " = " + w.nl.join(" / ") : (l.o[0].toLowerCase() === "in the first place" ? "in the first place = in de eerste plaats" : "") }; };
+
+const ROUNDS = {
+  words: () => ({ id: "w:" + S.wset + ":" + S.wdir + ":" + S.wmode, title: SETS[S.wset] + " · " + (S.wdir === "en-nl" ? "English → Dutch" : "Dutch → English"), items: pickWords(S.wset, 10).map(w => wordItem(w, S.wdir, S.wmode)) }),
+  verbs: () => ({ id: "verbs", title: "Irregular verbs", items: shuffle(VERBS).sort((a, b) => (missed()["v:" + b.base] || 0) - (missed()["v:" + a.base] || 0)).slice(0, 20).sort(() => Math.random() - .5).slice(0, 12).map(verbItem) }),
+  tense1: () => ({ id: "tense1", title: "Past simple or past continuous · choose", items: shuffle(TENSE_CHOOSE).slice(0, 10).map(tenseChoose) }),
+  tense2: () => ({ id: "tense2", title: "Past simple or past continuous · type", items: shuffle(TENSE_TYPE).slice(0, 10).map(tenseType) }),
+  link: () => ({ id: "link", title: "Linking words", items: shuffle(LINK).slice(0, 10).map(linkItem) }),
+  front: () => ({ id: "front", title: "Front page: a bit of everything", items: shuffle([].concat(
+      pickWords(0, 2).map(w => wordItem(w, "en-nl", "choose")), pickWords(0, 2).map(w => wordItem(w, "nl-en", "type")),
+      shuffle(VERBS).slice(0, 2).map(verbItem), shuffle(TENSE_CHOOSE).slice(0, 2).map(tenseChoose), shuffle(TENSE_TYPE).slice(0, 2).map(tenseType), shuffle(LINK).slice(0, 2).map(linkItem))) })
+};
+
+/* ---------- stars and rank ---------- */
+const best = () => store.get("best", {});
+const starsFor = (right, n) => { const p = right / n; return p === 1 ? 3 : p >= 0.8 ? 2 : p >= 0.6 ? 1 : 0; };
+const starStr = n => "★".repeat(n) + "☆".repeat(3 - n);
+const totalStars = () => Object.values(best()).reduce((s, v) => s + v, 0);
+const rank = () => { const t = totalStars(); return RANKS.filter(r => t >= r[0]).pop()[1]; };
+
+/* ---------- screens ---------- */
+function render(html) { $("#app").innerHTML = html; window.scrollTo(0, 0); }
+const mast = () => `<header class="mast"><h1>The Daily Fake</h1><div class="sub">All the news that isn't · Year 3 · Fake news</div></header>`;
+function home() {
+  R = null; const b = best(), t = totalStars(), nextRank = RANKS.find(r => r[0] > t);
+  const card = (a, k, title, d, id) => `<button class="card" data-a="${a}"><div class="k">${k}</div><div class="t">${title}</div><div class="d">${d}</div>${id ? `<div class="stars" aria-label="${b[id] || 0} of 3 stars">${starStr(b[id] || 0)}</div>` : ""}</button>`;
+  const wid = "w:" + S.wset + ":" + S.wdir + ":" + S.wmode;
+  render(`${mast()}<div class="ticker"><b>BREAKING</b>${esc(TICKER[Math.floor(Math.random() * TICKER.length)])}</div>
+  <div class="press"><span>Press pass: <b>${rank()}</b></span><span class="stars" aria-label="${t} stars">★ ${t}</span></div>
+  <p class="note">${nextRank ? `${nextRank[0] - t} more star${nextRank[0] - t === 1 ? "" : "s"} to become <b>${nextRank[1]}</b>.` : "You run the paper now. Try not to print anything silly."} Ten questions give up to three stars.</p>
+  <h2>Words, both ways</h2>
+  <div class="opts" role="group" aria-label="Which words">${[1, 2, 3, 4, 5, 0].map(s => `<button class="chip ${S.wset === s ? "on" : ""}" data-a="wset" data-v="${s}">${SETS[s]}</button>`).join("")}</div>
+  <div class="opts" role="group" aria-label="Direction"><button class="chip ${S.wdir === "en-nl" ? "on" : ""}" data-a="wdir" data-v="en-nl">English → Dutch</button><button class="chip ${S.wdir === "nl-en" ? "on" : ""}" data-a="wdir" data-v="nl-en">Dutch → English</button>
+   <button class="chip ${S.wmode === "choose" ? "on" : ""}" data-a="wmode" data-v="choose">Choose</button><button class="chip ${S.wmode === "type" ? "on" : ""}" data-a="wmode" data-v="type">Type</button></div>
+  <div class="grid">${card("go:words", SETS[S.wset], "Practise these words", (S.wdir === "en-nl" ? "English → Dutch" : "Dutch → English") + ", " + (S.wmode === "choose" ? "choose the answer" : "type the answer"), wid)}${card("list", "Word list", "Look at the list first", "All the words of this set")}</div>
+  <h2>Grammar: talking about the past</h2>
+  <div class="grid">${card("go:verbs", "54 verbs", "Irregular verbs", "go → went. Type the past simple.", "verbs")}${card("go:tense1", "Choose", "Simple or continuous?", "saw or was seeing? Pick the right form.", "tense1")}${card("go:tense2", "Type", "Simple or continuous?", "You get the verb. You write the form.", "tense2")}${card("rules", "Help", "The rule in 30 seconds", "When do you use which?")}</div>
+  <h2>Linking words</h2>
+  <div class="grid">${card("go:link", "Choose", "Which word fits?", "but, despite, in order to …", "link")}</div>
+  <h2>Front page</h2>
+  <div class="grid">${card("go:front", "Mixed", "A bit of everything", "Twelve questions from all parts.", "front")}</div>
+  <p class="note" style="margin-top:26px">Your stars stay on this device. Nothing is sent anywhere. Every headline in this paper is invented.</p>`);
+}
+function list() { const ws = WORDS.filter(w => S.wset === 0 || w.set === S.wset);
+  render(`${mast()}<div class="top"><button class="btn ghost" data-a="home">← Back</button><b>${SETS[S.wset]}</b><span>${ws.length} words</span></div><table class="v">${ws.map(w => `<tr><td><b>${esc(w.en)}</b> <button class="say" data-a="say" data-v="${esc(w.en)}" aria-label="listen">🔊</button></td><td>${esc(w.nl.join(" / "))}</td></tr>`).join("")}</table><div class="row"><button class="btn" data-a="go:words">Practise these words →</button></div>`); }
+function rules() { render(`${mast()}<div class="top"><button class="btn ghost" data-a="home">← Back</button><b>Talking about the past</b><span></span></div>
+  <h2>Past simple</h2><div class="rule"><b>One moment, or one finished action.</b><br>The farmer <b>heard</b> a noise. She <b>called</b> the police. They <b>didn't find</b> anything.</div>
+  <h2>Past continuous</h2><div class="rule"><b>Something was going on for a while.</b> was/were + verb + -ing<br>The cows <b>were sleeping</b>. It <b>was raining</b>.</div>
+  <h2>Together in one sentence</h2><div class="rule">Long action = continuous. The short action that cuts in = simple.<br>While the farmer <b>was sleeping</b>, a flying saucer <b>landed</b> behind the barn.<br>The newsreader <b>was reading</b> the headlines when a dog <b>jumped</b> onto her desk.</div>
+  <h2>Irregular verbs</h2><table class="v">${VERBS.map(v => `<tr><td>${esc(v.base)}</td><td><b>${esc(v.show)}</b>${v.note ? ` <span class="note">(not “proven”)</span>` : ""}</td></tr>`).join("")}</table>
+  <div class="row"><button class="btn" data-a="go:tense1">Practise →</button></div>`); }
+
+function start(kind) { const r = ROUNDS[kind](); R = { kind, id: r.id, title: r.title, items: r.items, i: 0, right: 0, miss: [], st: null }; next(true); }
+function next(first) { if (!first) R.i++; if (R.i >= R.items.length) return finish(); R.st = { done: false, pick: null, res: null, tries: 0, typed: "" }; draw(); }
+function draw() { const it = R.items[R.i], st = R.st;
+  const fb = st.done ? `<div class="fb"><span class="stamp ${st.res === "right" ? "ok" : "no"}">${st.res === "right" ? "VERIFIED ✔" : "CORRECTION"}</span>${st.res === "right" ? (st.tries > 1 ? `<div>Right the second time: <b>${esc(it.show)}</b></div>` : "") : `<div>The right answer: <b>${esc(it.show)}</b></div>`}${it.why ? `<div class="why">${esc(it.why)}</div>` : ""}</div>` : st.res === "near" ? `<div class="fb"><span class="stamp near">ALMOST</span><div>One letter is wrong. Check your spelling and try once more.</div></div>` : "";
+  render(`${mast()}<div class="top"><button class="btn ghost" data-a="home">← Stop</button><span>${esc(R.title)}</span><span>${R.i + 1} / ${R.items.length}</span></div><div class="bar"><i style="width:${Math.round(100 * R.i / R.items.length)}%"></i></div>
+  <div class="q"><div class="ask">${esc(it.ask)}</div>
+   ${it.big ? `<div class="big">${esc(it.big)}${it.speak ? ` <button class="say" data-a="say" data-v="${esc(it.speak)}" aria-label="listen">🔊</button>` : ""}</div>` : ""}
+   ${it.sent ? `<div class="sent">${it.sent}</div>` : ""}${it.base ? `<div class="base">${esc(it.base)}</div>` : ""}
+   ${it.kind === "choose" ? `<div class="ans">${it.options.map((o, k) => `<button class="a ${st.done ? (o === it.right ? "right" : k === st.pick ? "wrong" : "dim") : ""}" data-a="pick" data-v="${k}" ${st.done ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`
+     : `<form class="type" data-f="type"><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type your answer" value="${esc(st.typed)}" ${st.done ? "disabled" : ""} aria-label="your answer"><button class="btn" ${st.done ? "disabled" : ""}>Check</button></form>`}
+   ${fb}
+   ${st.done ? `<div class="row"><button class="btn" data-a="next" id="nx">${R.i + 1 < R.items.length ? "Next →" : "See the result →"}</button>${it.speakAfter ? `<button class="say" data-a="say" data-v="${esc(it.speakAfter)}" aria-label="listen">🔊</button>` : ""}</div>` : ""}</div>`);
+  const f = st.done ? $("#nx") : $("#in"); if (f && !("ontouchstart" in window)) f.focus();
+}
+function settle(res) { const it = R.items[R.i], st = R.st; st.done = true; st.res = res; const m = missed();
+  if (res === "right") { R.right++; if (m[it.key]) { m[it.key] = Math.max(0, m[it.key] - 1); if (!m[it.key]) delete m[it.key]; } }
+  else { m[it.key] = (m[it.key] || 0) + 1; R.miss.push(it); }
+  store.set("missed", m); draw(); }
+function finish() { const n = R.items.length, s = starsFor(R.right, n), b = best(); if (!(R.id in b) || s > b[R.id]) { b[R.id] = s; store.set("best", b); }
+  const line = s === 3 ? "Front-page material. No corrections needed." : s === 2 ? "Solid reporting. One or two details to check." : s === 1 ? "The editor wants a word with you. Have another go." : "This story is not ready to print. Look at the corrections and try again.";
+  const kind = R.kind;
+  render(`${mast()}<div class="result"><div class="k note">${esc(R.title)}</div><div class="n">${R.right} / ${n}</div><div class="stars">${starStr(s)}</div><p>${line}</p>
+   ${R.miss.length ? `<ul class="miss">${R.miss.map(it => `<li><span>${it.big ? esc(it.big) : it.sent.replace(/<u><\/u>/g, "…")}</span><b>${esc(it.show)}</b></li>`).join("")}</ul>` : ""}
+   <div class="row" style="justify-content:center"><button class="btn" data-a="go:${kind}">Again</button><button class="btn ghost" data-a="home">Newsroom</button></div>
+   <p class="note">Press pass: <b>${rank()}</b> · ★ ${totalStars()}</p></div>`);
+  R = null; }
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => { const el = e.target.closest("[data-a]"); if (!el) return; const a = el.dataset.a, v = el.dataset.v;
+  if (a === "home") return home(); if (a === "list") return list(); if (a === "rules") return rules(); if (a === "say") return say(v);
+  if (a === "wset") { S.wset = +v; store.set("wset", S.wset); return home(); } if (a === "wdir") { S.wdir = v; store.set("wdir", v); return home(); } if (a === "wmode") { S.wmode = v; store.set("wmode", v); return home(); }
+  if (a.startsWith("go:")) return start(a.slice(3));
+  if (a === "pick" && R && !R.st.done) { R.st.pick = +v; R.st.tries = 1; return settle(R.items[R.i].options[+v] === R.items[R.i].right ? "right" : "wrong"); }
+  if (a === "next" && R) return next(); });
+document.addEventListener("submit", e => { if (!e.target.matches('[data-f="type"]')) return; e.preventDefault(); if (!R || R.st.done) return; const it = R.items[R.i], st = R.st; st.typed = $("#in").value; const j = judge(st.typed, it.accepted); if (j === "empty") return;
+  st.tries++; if (j === "right") return settle("right"); if (j === "near" && st.tries === 1) { st.res = "near"; return draw(); } settle("wrong"); });
+home();
+</script>
+</body>
+</html>
