@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Game: The Trial</title>
+<style>
+:root{--paper:#eef0e8;--ink:#14312b;--soft:#5d6b64;--red:#b8402a;--green:#1e7a46;--gold:#e8b93e;--line:#c5cdbf;--card:#fbfcf7;--fire:#d9641e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 Georgia,"Times New Roman",serif}
+#app{max-width:760px;margin:0 auto;padding:0 16px 60px}
+button{font:inherit;color:inherit;cursor:pointer}
+.mast{background:var(--ink);color:#fff;margin:0 -16px 12px;padding:16px 16px 12px;text-align:center;border-bottom:5px solid var(--fire);position:relative;overflow:hidden}
+.mast svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:38px;opacity:.35}
+.mast h1{font:900 2.3rem/1 "Arial Black",Impact,"Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0;position:relative}
+.mast h1 span{color:var(--fire)}
+.mast .sub{font:.72rem/1.3 "Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#cfd9d2;margin-top:6px;position:relative}
+.ticker{font-style:italic;text-align:center;color:var(--soft);padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:14px;min-height:2.4em}
+.ticker b{font-style:normal;color:var(--fire);font-family:"Helvetica Neue",Arial,sans-serif;font-size:.7rem;letter-spacing:.12em;margin-right:6px}
+h2{font:bold 1.15rem "Helvetica Neue",Arial,sans-serif;margin:24px 0 8px;border-bottom:2px solid var(--ink);padding-bottom:3px}
+.press{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:.9rem}
+.press b{font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:12px 14px;box-shadow:0 4px 0 var(--ink)}
+.card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.card .k{font:.7rem/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.card .t{font-weight:bold;font-size:1.1rem;margin:2px 0}
+.card .d{font-size:.9rem;color:var(--soft)}
+.stars{color:var(--gold);letter-spacing:2px;font-size:1rem;-webkit-text-stroke:.5px #9a7a1c}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:7px 14px;font:.92rem "Helvetica Neue",Arial,sans-serif;min-height:42px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.level{display:flex;gap:8px;justify-content:center;margin:0 0 12px}
+.level .chip{font-weight:bold;padding:8px 22px}.level .chip.on{background:var(--fire);border-color:var(--fire)}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:12px 20px;font:bold 1rem "Helvetica Neue",Arial,sans-serif;min-height:48px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.4}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 12px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:.9rem}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;background:var(--fire)}
+.q{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:18px 16px}
+.q .ask{font:.78rem "Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+.q .big{font-size:1.7rem;font-weight:bold;line-height:1.25;margin-bottom:6px}
+.q .sent{font-size:1.25rem;line-height:1.5;margin-bottom:6px}
+.q .sent u{text-decoration:none;border-bottom:3px solid var(--ink);padding:0 22px;margin:0 2px}
+.q .base{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--soft);font-size:.95rem}
+.say{background:none;border:0;font-size:1.2rem;padding:4px 8px;vertical-align:middle}
+.ans{display:grid;gap:8px;margin-top:14px}
+.a{text-align:left;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:12px 14px;font-size:1.05rem;min-height:50px}
+.a.right{background:#dff3e6;border-color:var(--green)}.a.wrong{background:#fbe1dc;border-color:var(--red)}.a:disabled{opacity:1;cursor:default}.a.dim{opacity:.5}
+.type{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.type input{flex:1;min-width:200px;font:1.15rem Georgia,serif;padding:11px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff}
+.stamp{display:inline-block;font:bold .85rem "Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;border:3px solid;border-radius:6px;padding:3px 10px;transform:rotate(-3deg);margin:14px 0 6px}
+.stamp.ok{color:var(--green)}.stamp.no{color:var(--red)}.stamp.near{color:#a06a00}
+.fb{margin-top:4px}.fb .why{color:var(--soft);font-size:.98rem;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.result{text-align:center;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:22px 16px}
+.result .n{font-size:3rem;font-weight:bold;line-height:1}
+.result .stars{font-size:2rem}
+.miss{text-align:left;margin:14px auto 0;max-width:520px;padding:0;list-style:none}.miss li{border-top:1px solid var(--line);padding:6px 2px;display:flex;justify-content:space-between;gap:12px}
+.note{font-size:.9rem;color:var(--soft)}
+.rule{background:var(--card);border-left:5px solid var(--fire);padding:8px 12px;margin:8px 0;font-size:.98rem}
+table.v{border-collapse:collapse;width:100%;font-size:.98rem}table.v td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:top}
+.text{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px 16px;margin-bottom:12px;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.text.full{max-height:none}
+.text h3{margin:0 0 8px;font-size:1.3rem}.text p{margin:0 0 .6em}
+.text .gl{font:.85rem "Helvetica Neue",Arial,sans-serif;color:var(--soft);border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+@media (max-width:520px){.mast h1{font-size:1.7rem}.q .big{font-size:1.4rem}.q .sent{font-size:1.1rem}.top{font-size:.8rem}.top .btn{padding:8px 12px;min-height:40px;white-space:nowrap}.top span:last-child{white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ===================================================================
+   BIG GAME: THE TRIAL. Practice for year 1, period 2 (Big Game), in two levels: mavo and havo.
+   Words both ways, the grammar of the Leerblad, and two reading texts per level.
+   The word lists follow the pupils' booklets. Every practice sentence and every text was written for this app.
+   One file. Nothing is sent anywhere. Progress stays on this device.
+   Source: data.js + engine.js, joined by build.py.
+   =================================================================== */
+/* ---------- WORDS per level: "English = Dutch". Dutch variants split by |; a + in front = accepted but not shown ---------- */
+const RAW = {
+mavo: `book cover = omslag|+boekomslag; main character = hoofdpersoon; game = spel; game = wild; meaning = betekenis; dangerous = gevaarlijk; tough = stoer; safe = veilig; important = belangrijk; job = baan; shoe = schoen; hunter = jager; hunt = jagen (op)|+jagen|+jagen op; trophy = trofee; wilderness = wildernis; traitor = verrader; wake up = wakker worden; early = vroeg; back garden = achtertuin; practise = oefenen; shoot = schieten;
+strong = sterk; enough = genoeg; picture = foto; deer = hert; sound = geluid; cross = kruis; map = kaart|plattegrond; secret = geheim; spot = plek; expect = verwachten; bow and arrow = pijl en boog; give up = opgeven; wheelchair = rolstoel; woods = bos; village = dorp; bear = beer; survive = overleven; discover = ontdekken; return = terugkomen; awake = wakker; enter = binnenkomen;
+enemy = vijand; bullet = kogel; experience = ervaring; trip = reis; look for = zoeken|+zoeken naar; passenger = passagier; attack = aanval; worry = zich zorgen maken|+zorgen maken; run = weglopen|hardlopen|+rennen; arrival = aankomst; wrong = verkeerd|+fout; happen = gebeuren; explain = uitleggen; young = jong; nervous = zenuwachtig; insecure = onzeker; chapter = hoofdstuk; divide = verdelen; turn = draaien; memory = geheugen; take turns = om de beurt|+om de beurt doen;
+plane = vliegtuig; mountain = berg; forest = bos; compare = vergelijken; understand = begrijpen|+snappen; example = voorbeeld; director = regisseur; drawing = tekening; exercise = oefening; front door = voordeur; climb = beklimmen|klimmen; mirror = spiegel; sound = klinken; asleep = in slaap; perhaps = misschien; try = proberen; shake = schudden; voice = stem; different = anders|verschillend; describe = beschrijven`,
+havo: `lift = optillen|+tillen; smell = ruiken; noise = herrie|lawaai; forest = bos|woud; leaf = blad (van een boom)|+blad; blow = blazen; towards = in de richting van|naar|+richting; tight = strak|nauw|stevig; grab = grijpen|+pakken; clean = schoon; load = laden|inladen; step forward = naar voren stappen; pause = even blijven staan|+pauzeren; move = bewegen; slowly = langzaam; writer = schrijver; book cover = omslag|+boekomslag; main character = hoofdpersoon; game = wild; human = menselijk; meaning = betekenis; tough = stoer; safe = veilig;
+job = baan; shoe = schoen; hunter = jager; hunt for = jagen op; trophy = trofee; wilderness = wildernis; traitor = verrader; wake up = wakker worden; early = vroeg; back garden = achtertuin; shoot = schieten; strong = sterk; enough = genoeg; victim = slachtoffer; hero = held; picture = foto; deer = hert; sound = geluid; cross = kruis; map = kaart|plattegrond; secret = geheim; spot = plek;
+expect = verwachten; bow and arrow = pijl en boog; give up = opgeven; wheelchair = rolstoel; in the woods = in het bos; village = dorp; bear = beer; discover = ontdekken; return = terugkomen; familiar = bekend; depend on = vertrouwen op; done = af|klaar; others = anderen; for a while = een tijdje|een poosje; attract attention = aandacht trekken; range = schootsafstand; might = zou kunnen; practice = oefening; push = duw; turn = draai; moose = eland; definitely = zeker|absoluut;
+untamed = wild; male = mannetje; sunrise = zonsopkomst; try your best = je best doen; awake = wakker; enemy = vijand; experience = ervaring; trip = reis; look for = zoeken naar|+zoeken; passenger = passagier; attack = aanval; worry = zich zorgen maken|+zorgen maken; run = weglopen|hardlopen|+rennen; arrival = aankomst; wrong = verkeerd|+fout; explain = uitleggen; nervous = zenuwachtig; insecure = onzeker; chapter = hoofdstuk; divide = verdelen; turn = draaien; memory = geheugen; take turns = om de beurt|+om de beurt doen;
+plane = vliegtuig; mountain = berg; forget = vergeten; fuel = brandstof; exception = uitzondering; indeed = inderdaad; make a fool of yourself = jezelf voor gek zetten; different = anders; lost = verdwaald; choice = keuze; honor = eren; deserve = verdienen; prey = prooi; insensitive = gevoelloos|bot; force = dwingen; retire = met pensioen gaan; licence = vergunning; execute = uitvoeren; order = bevel; target = het gemunt hebben op; be capable of = in staat zijn om|+in staat zijn; deflect = afwijken|laten afwijken;
+disabled = uitgeschakeld; terrified = doodsbang; intend = van plan zijn; missile = raket; descent = daling|afdaling; spill = morsen|knoeien; emergency = noodgeval; crew = bemanning; jump = springen; skin = huid; killer = moordenaar; summary = samenvatting; impatiently = ongeduldig; strict = streng; jokingly = op een grappige manier|+grappend; feel ashamed = zich schamen|+schamen; uncertain = onzeker; satisfied = tevreden; director = regisseur; drawing = tekening; climb = beklimmen|klimmen; mirror = spiegel; sound = klinken; fall asleep = in slaap vallen; perhaps = misschien; try = proberen; shake = schudden`
+};
+
+/* ---------- GRAMMAR. Every sentence was written for this app. Choose items: o (first is right). Type items: v (word given) and a (accepted). y = which rule. ---------- */
+const WHY = {
+  s: "he / she / it: verb + s.", n: "I / you / we / they: just the verb, no -s.",
+  ies: "A consonant + y: the y becomes -ies.", es: "After -s, -sh, -ch or -x you add -es.", go: "go → goes (and do → does).",
+  now: "Happening now: am / are / is + verb + -ing.", am: "Happening now. I am, he / she / it is, you / we / they are + verb + -ing.",
+  dbl: "Happening now: am / are / is + verb + -ing. Short verbs like run and sit double the last letter: running, sitting.", e: "Happening now: am / are / is + verb + -ing. The -e goes: make → making.",
+  habit: "Always, often, sometimes, never, every …: present simple.", nowc: "Now, at the moment, Look!, Listen!: present continuous.", fact: "This is always true, not just now: present simple.",
+  sub: "Who does it? Before the verb you use I, you, he, she, it, we, they.", obj: "After a verb or after a word like to, at, with, about you use me, you, him, her, it, us, them.",
+  poss: "my, your, his, her, its, our, their tell you who something belongs to. They stand before a noun.",
+  adj: "It says something about a person or thing: adjective.", adv: "It says how somebody does something: adverb (adjective + -ly).", well: "good is irregular: the adverb is well.", ily: "It says how somebody does something: adverb. The -y becomes -ily."
+};
+const G = {
+PS_M: [
+ ["Oskari ___ in a small village in Finland.", ["lives", "live", "living"], "s"], ["The hunters ___ in these woods every year.", ["hunt", "hunts", "hunting"], "n"],
+ ["Dad always ___ the car.", ["drives", "drive", "driving"], "s"], ["I often ___ with my bow in the back garden.", ["practise", "practises", "practising"], "n"],
+ ["The President ___ in a very big plane.", ["travels", "travel", "travelling"], "s"], ["We never ___ a fire near the trees.", ["make", "makes", "making"], "n"],
+ ["A bear ___ all winter.", ["sleeps", "sleep", "sleeping"], "s"], ["My friends ___ I am too small for the Trial.", ["think", "thinks", "thinking"], "n"],
+ ["Hazar ___ a very special trophy.", ["wants", "want", "wanting"], "s"], ["You always ___ too much noise, President.", ["make", "makes", "making"], "n"],
+ ["Morris, the bodyguard, never ___.", ["smiles", "smile", "smiling"], "s"], ["The boys in my village ___ the Trial when they are thirteen.", ["do", "does", "doing"], "n"],
+ ["A good hunter ___ a knife and a fire kit.", ["needs", "need", "needing"], "s"], ["Oskari and his dad ___ to the forest in an old car.", ["drive", "drives", "driving"], "n"],
+ ["It often ___ in the mountains.", ["snows", "snow", "snowing"], "s"], ["My mother ___ I am very brave.", ["thinks", "think", "thinking"], "s"]],
+PC_M: [
+ ["Look! The helicopter ___.", ["is landing", "are landing", "am landing"], "am"], ["Be quiet. The men ___ for us.", ["are looking", "is looking", "am looking"], "am"],
+ ["I ___ behind a big rock right now.", ["am hiding", "is hiding", "are hiding"], "am"], ["Listen! Somebody ___.", ["is shouting", "are shouting", "am shouting"], "am"],
+ ["We ___ to the top of the mountain now.", ["are climbing", "is climbing", "am climbing"], "am"], ["The President ___ for his shoe at the moment.", ["is looking", "are looking", "am looking"], "am"],
+ ["You ___ on my foot, President!", ["are standing", "is standing", "am standing"], "am"],
+ ["Dad ___ in the car. Hurry up!", "wait", ["is waiting"], "now"], ["I ___ our dinner now.", "cook", ["am cooking"], "now"],
+ ["The terrorists ___ at our camp right now.", "look", ["are looking"], "now"], ["Look, it ___ again.", "snow", ["is snowing"], "now"],
+ ["We ___ to the trees. Come on!", "walk", ["are walking"], "now"], ["Shh! The deer ___.", "eat", ["is eating"], "now"],
+ ["The men ___ the President now.", "follow", ["are following"], "now"], ["Listen! The President ___ in his sleep.", "talk", ["is talking"], "now"]],
+PRON: [
+ ["The President is lost. Oskari helps ___.", ["him", "he", "his"], "obj"], ["Hazar's men are near. Can you see ___?", ["them", "they", "their"], "obj"],
+ ["I have a map. Dad gave it to ___.", ["me", "I", "my"], "obj"], ["My mother is at home. I think about ___ a lot.", ["her", "she", "he"], "obj"],
+ ["We are hiding. The helicopter can't find ___.", ["us", "we", "our"], "obj"], ["Oskari is thirteen. ___ lives in Finland.", ["He", "Him", "His"], "sub"],
+ ["The hunters are waiting. ___ want to see my trophy.", ["They", "Them", "Their"], "sub"], ["Where is my bow? I can't find ___.", ["it", "him", "them"], "obj"],
+ ["The President and I are friends. ___ walk through the forest together.", ["We", "Us", "Our"], "sub"], ["Morris is a traitor. The President doesn't trust ___ now.", ["him", "he", "them"], "obj"],
+ ["‘Listen to ___,’ Dad says. ‘I know this forest.’", ["me", "I", "my"], "obj"], ["That girl in my class is tough. ___ can shoot very well.", ["She", "Her", "He"], "sub"],
+ ["These arrows are sharp. Be careful with ___.", ["them", "they", "it"], "obj"], ["Dad is in the car. I walk to ___.", ["him", "he", "his"], "obj"],
+ ["You are the President! Everybody knows ___.", ["you", "your", "us"], "obj"], ["Look at that deer. ___ is very big.", ["It", "Its", "Them"], "sub"]],
+POSS: [
+ ["Oskari takes ___ bow and walks into the forest.", ["his", "he", "him"], "poss"], ["The President can't find ___ other shoe.", ["his", "her", "their"], "poss"],
+ ["The hunters show ___ trophies in the Hunting Lodge.", ["their", "they", "them"], "poss"], ["I love this forest. It is ___ home.", ["my", "me", "I"], "poss"],
+ ["‘Is this ___ plane, President?’ ‘Yes, it is.’", ["your", "you", "yours"], "poss"], ["We make ___ camp near the river.", ["our", "us", "we"], "poss"],
+ ["My mother puts ___ hand on my head.", ["her", "she", "his"], "poss"], ["The helicopter is loud. I can hear ___ engine.", ["its", "it", "his"], "poss"],
+ ["Hazar and his men get into ___ helicopter.", ["their", "them", "his"], "poss"], ["Dad shakes ___ head. He is not happy.", ["his", "him", "he"], "poss"],
+ ["I close ___ eyes and count to ten.", ["my", "me", "mine"], "poss"], ["The girl has ___ own bow and arrows.", ["her", "she", "hers"], "poss"],
+ ["The President and I eat ___ dinner by the fire.", ["our", "we", "us"], "poss"], ["‘Don't forget ___ knife, Oskari,’ Dad says.", ["your", "you", "yours"], "poss"]],
+PS_H: [
+ ["The President ___ about his family.", "worry", ["worries"], "ies"], ["Dad always ___ me in the mirror.", "watch", ["watches"], "es"],
+ ["Oskari ___ a heavy bag on his back.", "carry", ["carries"], "ies"], ["Morris never ___ his target.", "miss", ["misses"], "es"],
+ ["Hazar ___ the President into the snow.", "push", ["pushes"], "es"], ["Air Force One ___ over Finland now and then.", "fly", ["flies"], "ies"],
+ ["Oskari ___ to make the sound of a deer.", "try", ["tries"], "ies"], ["The hunters ___ in the Hunting Lodge every year.", "meet", ["meet"], "n"],
+ ["A good hunter always ___ his tracks.", "hide", ["hides"], "s"], ["The President often ___ tough on TV.", "look", ["looks"], "s"],
+ ["My dad ___ the best spots in the forest.", "know", ["knows"], "s"], ["I usually ___ early on a hunting day.", "wake up", ["wake up"], "n"],
+ ["The pilot ___ the helicopter every morning.", "wash", ["washes"], "es"], ["We sometimes ___ deer near our village.", "see", ["see"], "n"],
+ ["Oskari's mother ___ him on the head before he leaves.", "kiss", ["kisses"], "es"], ["The boy ___ very fast when he is scared.", "run", ["runs"], "s"],
+ ["Every boy in the village ___ into the forest alone.", "go", ["goes"], "go"], ["The bodyguard ___ the door of the plane.", "fix", ["fixes"], "es"]],
+PC_H: [
+ ["Look! The plane ___.", "fall", ["is falling"], "now"], ["I ___ behind a rock at the moment.", "hide", ["am hiding"], "e"],
+ ["The terrorists ___ for us right now.", "look", ["are looking"], "now"], ["Listen! A helicopter ___.", "come", ["is coming"], "e"],
+ ["We ___ through the forest now.", "run", ["are running"], "dbl"], ["The President ___ on a tree trunk. He is tired.", "sit", ["is sitting"], "dbl"],
+ ["Hazar ___ a photo of his trophy right now.", "take", ["is taking"], "e"], ["It ___, so they can see our tracks.", "snow", ["is snowing"], "now"],
+ ["You ___ too much noise!", "make", ["are making"], "e"], ["Oskari and the President ___ by the fire now.", "eat", ["are eating"], "now"],
+ ["Shh, the deer ___ at us.", "look", ["is looking"], "now"], ["I ___ to help you, President!", "try", ["am trying"], "now"],
+ ["Look at Morris. He ___ his gun.", "clean", ["is cleaning"], "now"], ["The hunters ___ for Oskari at the moment.", "wait", ["are waiting"], "now"]],
+SC_H: [
+ ["Every year, the men of the village ___ in the forest.", ["hunt", "are hunting", "hunts"], "habit"], ["Look! Oskari ___ the mountain.", ["is climbing", "climbs", "climb"], "nowc"],
+ ["The President never ___ his own breakfast.", ["makes", "is making", "make"], "habit"], ["Be quiet! I ___ to the helicopter.", ["am listening", "listen", "listens"], "nowc"],
+ ["Dad often ___ stories about his own Trial.", ["tells", "is telling", "tell"], "habit"], ["Where is Morris? He ___ to Hazar on the phone right now.", ["is talking", "talks", "talk"], "nowc"],
+ ["At the moment, the President ___ in a freezer.", ["is lying", "lies", "lie"], "nowc"], ["Oskari usually ___ up before sunrise.", ["wakes", "is waking", "wake"], "habit"],
+ ["Hurry! They ___!", ["are coming", "come", "comes"], "nowc"], ["Bears sometimes ___ into our village at night.", ["walk", "are walking", "walks"], "habit"],
+ ["Right now, two men ___ the forest for the President.", ["are searching", "search", "searches"], "nowc"], ["The President always ___ a suit.", ["wears", "is wearing", "wear"], "habit"],
+ ["Listen! Somebody ___ my name.", ["is calling", "calls", "call"], "nowc"], ["My father ___ every tree in this forest.", ["knows", "is knowing", "know"], "fact"],
+ ["I can't talk now. I ___ a fire.", ["am making", "make", "makes"], "nowc"], ["On Sundays, we ___ deer meat with potatoes.", ["eat", "are eating", "eats"], "habit"]],
+ADV_H: [
+ ["Oskari walks ___ through the forest.", ["quietly", "quiet"], "adv"], ["The President is a ___ man.", ["nervous", "nervously"], "adj"],
+ ["‘Go away!’ Hazar says ___.", ["angrily", "angry"], "ily"], ["The helicopter is very ___.", ["loud", "loudly"], "adj"],
+ ["Morris shoots very ___.", ["well", "good"], "well"], ["Oskari is a ___ friend.", ["good", "well"], "adj"],
+ ["The President climbs ___. He is not very fit.", ["slowly", "slow"], "adv"], ["Dad looks at me ___.", ["strictly", "strict"], "adv"],
+ ["That was a ___ plan, Oskari!", ["clever", "cleverly"], "adj"], ["The boy smiles ___ at the President.", ["happily", "happy"], "ily"],
+ ["Hazar is a ___ man.", ["dangerous", "dangerously"], "adj"], ["‘Where is my shoe?’ the President asks ___.", ["impatiently", "impatient"], "adv"],
+ ["The deer runs away ___.", ["quickly", "quick"], "adv"], ["The forest is ___ at night.", ["dark", "darkly"], "adj"],
+ ["The President speaks ___ to the boy.", ["kindly", "kind"], "adv"], ["You did that very ___, Oskari.", ["well", "good"], "well"],
+ ["The President shouts ___ at Morris.", "angry", ["angrily"], "ily"], ["Oskari moves ___ behind the rocks.", "quiet", ["quietly"], "adv"],
+ ["The hunters sing ___ in the Hunting Lodge.", "happy", ["happily"], "ily"], ["Oskari knows the forest very ___.", "good", ["well"], "well"],
+ ["The helicopter flies ___ over the trees.", "slow", ["slowly"], "adv"], ["The President laughs ___.", "nervous", ["nervously"], "adv"],
+ ["Oskari opens the freezer ___.", "careful", ["carefully"], "adv"], ["Hazar wins ___. Or so he thinks.", "easy", ["easily"], "ily"],
+ ["The men talk ___ by the fire.", "loud", ["loudly"], "adv"], ["‘Come on!’ Dad calls ___.", "impatient", ["impatiently"], "adv"]]
+};
+
+/* ---------- READING. Four texts written for this app. Questions: [question, options (first is right), why] ---------- */
+const TEXTS = {
+mavo: [
+{ id: "breakfast", title: "Breakfast for a President", kind: "Story", words: "asleep = in slaap · suit = pak · hungry = hongerig · piece = stuk · closer = dichterbij",
+ p: ["It is early in the morning. The forest is cold and quiet. I wake up next to our fire. The President is still asleep. He is making a sound like an old bear.",
+  "I look at him. He is wearing a suit and only one shoe. This is the most important man in the world, and he is sleeping on the ground in my forest.",
+  "‘Wake up, President,’ I say.", "He opens his eyes. ‘Where am I?’ he asks. Then he sees the trees. ‘Oh no. It is not a dream.’", "‘Are you hungry?’ I ask.",
+  "‘Yes!’ he says. ‘I want coffee, two eggs and some toast, please.’", "I laugh. ‘This is not a hotel. This is the wilderness.’ I open my bag. ‘I have bread and some dry meat.’",
+  "The President looks at the meat. ‘What kind of meat is it?’", "‘Deer,’ I say. ‘My dad shot it.’", "He takes a small piece and eats it slowly. Then he takes a big piece. ‘It's good!’ he says.",
+  "We eat together. For a moment, we are not a President and a hunter. We are just two hungry people.", "Then I hear a sound. It is far away, but it is coming closer.",
+  "‘Helicopter,’ I say. ‘Put out the fire. We have to go. Now!’", "The President stands up. ‘But I only have one shoe!’", "‘Then you have to run on one shoe,’ I say."],
+ q: [["Where do Oskari and the President wake up?", ["In the forest", "In a hotel room", "In a big plane"], "Oskari wakes up next to the fire, in the cold and quiet forest."],
+  ["What is strange about the President's clothes?", ["He has only one shoe", "He is not wearing a suit", "He is wearing a hunter's hat"], "He is wearing a suit and only one shoe."],
+  ["What does the President want for breakfast?", ["Coffee, eggs and toast", "Bread and some dry meat", "Deer meat and potatoes"], "He asks for coffee, two eggs and some toast. But this is not a hotel."],
+  ["What does Oskari have in his bag?", ["Bread and dry meat", "Coffee and eggs", "A map and a sharp knife"], "Oskari says: ‘I have bread and some dry meat.’"],
+  ["What does the President think of the meat?", ["He likes it", "He doesn't want to eat it", "He thinks it is too dry"], "First he takes a small piece, then a big piece. He says it is good."],
+  ["‘We are just two hungry people.’ What does Oskari mean?", ["For a moment they are the same", "They don't really like each other", "There is not enough food for two"], "One is a President and one is a hunter, but now they are both just hungry."],
+  ["Why do they have to go?", ["A helicopter is coming", "The fire is too big", "The President wants to find his shoe"], "Oskari hears a helicopter. It is coming closer."]] },
+{ id: "facts", title: "Five facts about the film", kind: "Information", words: "film crew = filmploeg · uncle = oom · real = echt · actor = acteur",
+ p: ["Big Game is a book and a film. Here are five facts about the film.",
+  "<b>1</b> The film is from 2014. The director is Jalmari Helander. He is from Finland.",
+  "<b>2</b> The story happens in Finland, in the mountains and the forests. But the film crew did not make the film there. They made it in the south of Germany. The mountains there are very high.",
+  "<b>3</b> The actor who plays Oskari is Onni Tommila. He was fourteen when they made the film. The director is his uncle!",
+  "<b>4</b> In the film, Oskari's dad is called Tapio. The actor who plays Tapio is Jorma Tommila. He is Onni's real father. So the father and son in the film are a father and son in real life too.",
+  "<b>5</b> The President in the film is not a real president. He is the American actor Samuel L. Jackson. He is in more than a hundred films. In many films he plays a very tough man. In Big Game, the President is not tough at all. The boy is the hero."],
+ q: [["Who is Jalmari Helander?", ["The director of the film", "The actor who plays Oskari", "Oskari's dad in the film"], "Fact 1: the director is Jalmari Helander."],
+  ["Where did they make the film?", ["In Germany", "In Finland", "In America"], "The story happens in Finland, but they made the film in the south of Germany."],
+  ["How old was Onni Tommila when they made the film?", ["Fourteen", "Thirteen", "Twelve"], "Fact 3: he was fourteen. (Oskari in the story is younger.)"],
+  ["Who is the director to Onni?", ["His uncle", "His father", "His brother"], "Fact 3: the director is his uncle."],
+  ["What is special about the actors who play Oskari and his dad?", ["They are a real father and son", "They are brothers", "They are both from Germany"], "Fact 4: Jorma Tommila is Onni's real father."],
+  ["What is true about the President in the film?", ["He is not very tough", "He is a real president", "He is the hero of the film"], "Fact 5: the President is not tough at all. The boy is the hero."]] }],
+havo: [
+{ id: "fire", title: "By the fire", kind: "Story", words: "tree trunk = boomstam · flames = vlammen · string = pees (van een boog) · live up to = waarmaken · nod = knikken",
+ p: ["The fire is small, because a big fire attracts attention. The President is sitting on a tree trunk with his hands close to the flames. He has only one shoe, so I gave him one of my thick socks. It looks strange with his expensive suit, but he doesn't complain.",
+  "‘So, Oskari,’ he says. ‘Why is a boy of your age alone in the wilderness at night?’",
+  "‘It's my Trial,’ I explain. ‘Every boy in our village goes into the forest for one day and one night, just before his thirteenth birthday. He hunts alone. What he brings back shows what kind of man he is.’",
+  "‘And what do you intend to bring back?’", "I look into the fire. ‘A deer. Or perhaps a moose.’ I say it quickly, as if it is easy.", "The President smiles. ‘You don't sound very sure.’",
+  "For a while I say nothing. Then I pick up my bow and hold it out to him. ‘Try it.’", "He stands up, takes the bow and pulls. The string hardly moves. He tries again, and his face turns red. ‘This is impossible!’",
+  "‘It's the traditional bow,’ I say quietly. ‘Everybody uses the same one. I can't pull it back far enough either. My arrows just fall on the ground. My dad knows. The other hunters know. They all expect me to return with nothing.’",
+  "I have never told anyone this before. I feel ashamed, but the President doesn't laugh.",
+  "‘Can I tell you a secret too?’ he says. ‘On television I look tough. I walk fast, I talk loudly and I shake hands very hard. But I'm not tough at all. Today I was terrified. I'm still terrified now. I can't make a fire. I can't read a map. Without you, I'm just an old man in the snow with one shoe.’",
+  "‘And one sock,’ I say.", "He laughs so loudly that I have to tell him to be quiet.",
+  "‘My dad's picture is in the Hunting Lodge,’ I say after a while. ‘On his Trial he came back with a bear. A bear! Everybody in the village remembers it.’", "‘That's a lot to live up to.’", "I nod.",
+  "‘Listen, Oskari,’ the President says. ‘I don't know much about hunting. But I do know something about looking tough and being tough. They are different things. You found me, you hid me and you fed me. A boy who is only looking tough doesn't do that.’",
+  "I don't answer, because I don't know what to say. But I put more wood on the fire, and for the first time today I'm not cold."],
+ q: [["Why is the fire small?", ["A big fire is easy to see", "There is not enough wood in the forest", "The President is afraid of fire", "Oskari doesn't know how to make a big fire"], "A big fire attracts attention, and people are looking for them."],
+  ["What does a boy have to do for the Trial?", ["Hunt alone for a day and a night", "Shoot a bear together with his father", "Stay awake for one night in the Hunting Lodge", "Find his way home without a map"], "He goes into the forest for one day and one night and hunts alone."],
+  ["‘I say it quickly, as if it is easy.’ What does this show?", ["Oskari is less sure than he sounds", "Oskari has already shot many deer before", "Oskari is bored by the question", "Oskari wants to go to sleep"], "He looks into the fire and answers fast. The President notices: ‘You don't sound very sure.’"],
+  ["Why does Oskari give the bow to the President?", ["To show him how hard it is to pull", "Because the President wants to go hunting", "Because the President has to protect them", "To make the President laugh"], "The President pulls and the string hardly moves. Then Oskari explains his problem."],
+  ["What is Oskari's secret?", ["He can't shoot well with the bow", "He doesn't want to be a hunter", "He is afraid of the forest at night", "He has lost his father's map"], "He can't pull the bow back far enough, so his arrows fall on the ground."],
+  ["What does the President say about himself?", ["He only looks tough", "He is a good hunter", "He isn't afraid of anything", "He can read maps very well"], "On television he looks tough, but today he was terrified."],
+  ["Why is the picture of Oskari's dad important in the story?", ["It shows what people expect", "It shows the way through the forest", "It proves that bears are dangerous", "It tells us his dad is angry with him"], "His dad came back with a bear. ‘That's a lot to live up to.’"],
+  ["What is the message of the President's last words?", ["Being tough is about what you do", "Hunting is not as important as people think", "A President is always right", "Oskari should go home to his dad"], "Looking tough and being tough are different things. Oskari found him, hid him and fed him."]] },
+{ id: "moose", title: "Elk or moose?", kind: "Information", words: "shoulder = schouder · weigh = wegen · dive = duiken · antlers = gewei · sunset = zonsondergang · fur = vacht",
+ p: ["In the story, Oskari hopes to shoot a deer or a moose. But what exactly is a moose?",
+  "<b>One animal, two names</b><br>A moose is the largest kind of deer in the world. In North America people call it a moose. In Europe the same animal is usually called an elk. That is confusing, because in America the word ‘elk’ is used for a different, smaller kind of deer. So if a Finnish hunter and an American hunter talk about elk, they might not mean the same animal!",
+  "<b>Big, but not slow</b><br>A male can be more than two metres tall at the shoulder and weigh up to 700 kilos. That is about as heavy as ten adults. You might expect such a big animal to be slow, but it definitely isn't. A moose can run at more than 50 kilometres an hour, and it is an excellent swimmer. It can even dive under water to eat plants at the bottom of a lake.",
+  "<b>A new crown every year</b><br>Only males have antlers. They do not keep them for life: every winter the antlers fall off, and in spring new ones start to grow. In summer they grow very fast, up to two centimetres a day.",
+  "<b>Dangerous?</b><br>Moose do not hunt other animals. They eat leaves, plants and young trees. Still, they can be dangerous. A mother will attack anything that comes too close to her young. And drivers in Finland have to be careful, especially around sunrise and sunset. That is when moose often cross the road, and their dark fur is hard to see. Hitting an animal of 500 kilos is no joke.",
+  "<b>Not an easy trophy</b><br>So is a moose an easy target for a boy with a bow and arrow? Not at all. It hears and smells very well, and it usually notices a hunter long before the hunter notices it. No wonder Oskari is nervous."],
+ q: [["What is the difference between a moose and a European elk?", ["None: it is the same animal", "A moose is the smaller of the two", "An elk lives only in America", "A moose has no antlers"], "People in North America say moose, people in Europe usually say elk. It is one animal."],
+  ["Why can the word ‘elk’ be confusing?", ["In America it means another animal", "Nobody in Europe uses the word", "It is an old word that hunters don't know", "It is the Finnish word for deer"], "In America ‘elk’ is used for a different, smaller kind of deer."],
+  ["What does the writer say about the speed of a moose?", ["It is faster than you would expect", "It is too heavy to run", "It is only fast when it is in the water", "It is slower than other deer"], "You might expect it to be slow, but it runs at more than 50 kilometres an hour."],
+  ["What happens to a male's antlers?", ["They fall off every winter", "They keep growing all his life", "They fall off once, when he is old", "They only grow in winter"], "Every winter they fall off, and in spring new ones start to grow."],
+  ["When can a moose be dangerous for people?", ["Near a mother's young, or on the road", "When it is hungry and starts to hunt", "Only in winter, when there are no plants", "Never: it is always afraid of people"], "A mother attacks anything that comes too close, and drivers can hit a moose on the road."],
+  ["Why do drivers have to be extra careful around sunrise and sunset?", ["Moose often cross the road then", "Moose sleep on the road at night", "Many hunters are in the forest then", "Most roads are closed at those times"], "That is when moose often cross the road, and their dark fur is hard to see."],
+  ["Why is a moose ‘not an easy trophy’?", ["It usually notices the hunter first", "It runs straight at hunters", "It lives too high up in the mountains", "It only comes out at night"], "It hears and smells very well, so it notices a hunter long before the hunter notices it."],
+  ["What is the main goal of this text?", ["To tell about an animal from the story", "To tell people to stop hunting", "To explain how to shoot with a bow", "To warn tourists about driving in Finland"], "The text explains what a moose is: its names, its size, its antlers and how dangerous it is."]] }]
+};
+
+/* ---------- small tools ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const mem = {};
+const store = { get(k, d) { try { const v = localStorage.getItem("biggame." + k); return v === null ? (k in mem ? mem[k] : d) : JSON.parse(v); } catch (e) { return k in mem ? mem[k] : d; } },
+                set(k, v) { mem[k] = v; try { localStorage.setItem("biggame." + k, JSON.stringify(v)); } catch (e) {} } };
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’‘`]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?,;:]+$/, "").trim().replace(/^to /, "");
+function dist(a, b) { const m = a.length, n = b.length; if (Math.abs(m - n) > 1) return 2; const d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+function judge(typed, accepted, strict) { const t = norm(typed); if (!t) return "empty"; const acc = accepted.map(norm); if (acc.includes(t)) return "right"; if (!strict && acc.some(a => a.length >= 5 && dist(t, a) === 1)) return "near"; return "wrong"; }
+function say(text) { try { const u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+
+/* ---------- the word lists ---------- */
+const LEVELS = { mavo: { name: "mavo", sets: 4 }, havo: { name: "havo", sets: 6 } };
+const WORDS = {};
+for (const lv in RAW) { const list = RAW[lv].split(";").map(x => x.trim()).filter(Boolean).map(x => { const [en, nl] = x.split(" = "); const vs = nl.split("|").map(v => v.trim());
+    return { en, show: vs.filter(v => v[0] !== "+"), nl: [].concat(...vs.map(v => { v = v.replace(/^\+/, ""); return /\(/.test(v) ? [v, v.replace(/\s*\(.*?\)/, "")] : [v]; })) }; });
+  const per = Math.ceil(list.length / LEVELS[lv].sets); list.forEach((w, i) => { w.set = Math.floor(i / per) + 1; w.key = lv + ":" + w.en + ":" + w.show[0]; }); WORDS[lv] = list; }
+const S = { level: store.get("level", null), wset: store.get("wset", 1), wdir: store.get("wdir", "en-nl"), wmode: store.get("wmode", "choose") };
+const L = () => S.level || "mavo";
+const setName = s => s === 0 ? "All words" : "Words " + s;
+/* what counts as right: "game" is spel or wild; "bos" is forest or woods */
+const nlFor = w => Array.from(new Set([].concat(...WORDS[L()].filter(x => x.en === w.en).map(x => x.nl))));
+const nlShow = w => Array.from(new Set([].concat(...WORDS[L()].filter(x => x.en === w.en).map(x => x.show))));
+const enFor = w => Array.from(new Set(WORDS[L()].filter(x => x.nl.some(n => w.nl.includes(n))).map(x => x.en)));
+
+/* ---------- building a round ---------- */
+let R = null;
+const missed = () => store.get("missed", {});
+function pickWords(set, n) { const pool = WORDS[L()].filter(w => set === 0 || w.set === set), m = missed(); return shuffle(pool).sort((a, b) => (m[b.key] || 0) - (m[a.key] || 0)).slice(0, Math.min(n * 2, pool.length)).sort(() => Math.random() - .5).slice(0, n); }
+function wordItem(w, dir, mode) {
+  const all = WORDS[L()], okNl = nlFor(w), okEn = enFor(w), near = all.filter(x => x.set === w.set), pool = shuffle(near).concat(shuffle(all));
+  if (dir === "en-nl") { const others = Array.from(new Set(pool.filter(x => x.en !== w.en && !x.nl.some(n => okNl.includes(n))).map(x => x.show[0]))).slice(0, 3);
+    return { kind: mode, tag: "word", key: w.key, ask: "What is this in Dutch?", big: w.en, speak: w.en, options: mode === "choose" ? shuffle([w.show[0]].concat(others)) : null, right: w.show[0], accepted: okNl, show: nlShow(w).join(" / "), why: "" }; }
+  const others = Array.from(new Set(pool.filter(x => !okEn.includes(x.en) && !x.nl.some(n => okNl.includes(n))).map(x => x.en))).slice(0, 3);
+  return { kind: mode, tag: "word", key: w.key, ask: "What is this in English?", big: w.show.join(" / "), options: mode === "choose" ? shuffle([w.en].concat(others)) : null, right: w.en, accepted: okEn, show: okEn.join(" / "), speakAfter: w.en, why: "" };
+}
+const gap = s => esc(s).replace(/___/g, "<u></u>");
+function gItem(g, ask) { const s = g[0];
+  if (Array.isArray(g[1])) return { kind: "choose", tag: "grammar", key: "g:" + s, ask, sent: gap(s), options: shuffle(g[1]), right: g[1][0], show: g[1][0], why: WHY[g[2]] };
+  return { kind: "type", strict: true, tag: "grammar", key: "g:" + s, ask: "Type the right form", sent: gap(s), base: "word: " + g[1], accepted: g[2], right: g[2][0], show: g[2][0], why: WHY[g[3]] }; }
+function readItems(t) { return t.q.map((q, i) => ({ kind: "choose", tag: "read", key: "r:" + t.id + ":" + i, ask: "Question " + (i + 1) + " of " + t.q.length, sent: esc(q[0]), plain: q[0], options: shuffle(q[1]), right: q[1][0], show: q[1][0], why: q[2], text: t })); }
+
+/* which grammar each level gets: as in the Leerblad of each booklet */
+const GRAMMAR = {
+  mavo: [ { id: "ps", pool: "PS_M", k: "Always, often, never", t: "Present simple", d: "run or runs?", ask: "Which form is right?" },
+          { id: "pc", pool: "PC_M", k: "Happening now", t: "Present continuous", d: "am, are or is + -ing", ask: "Which form is right?" },
+          { id: "pron", pool: "PRON", k: "People and things", t: "he or him?", d: "I, me, they, them …", ask: "Which word fits?" },
+          { id: "poss", pool: "POSS", k: "Whose is it?", t: "my, his, their", d: "my bow, his shoe, their helicopter", ask: "Which word fits?" } ],
+  havo: [ { id: "ps", pool: "PS_H", k: "Always, often, never", t: "Present simple", d: "worry → worries. Mind the spelling.", ask: "Which form is right?" },
+          { id: "pc", pool: "PC_H", k: "Happening now", t: "Present continuous", d: "am, are or is + -ing", ask: "Which form is right?" },
+          { id: "sc", pool: "SC_H", k: "Now or always?", t: "Simple or continuous?", d: "hunts or is hunting?", ask: "Present simple or present continuous?" },
+          { id: "pron", pool: "PRON", k: "People and things", t: "he or him?", d: "I, me, they, them …", ask: "Which word fits?" },
+          { id: "poss", pool: "POSS", k: "Whose is it?", t: "my, his, their", d: "my bow, his shoe, their helicopter", ask: "Which word fits?" },
+          { id: "adv", pool: "ADV_H", k: "How do they do it?", t: "quiet or quietly?", d: "Adjectives and adverbs", ask: "Adjective or adverb?" } ]
+};
+const gDef = id => GRAMMAR[L()].find(g => g.id === id);
+function gRound(id, n) { const g = gDef(id), m = missed(); return shuffle(G[g.pool]).sort((a, b) => (m["g:" + b[0]] || 0) - (m["g:" + a[0]] || 0)).slice(0, Math.min(G[g.pool].length, n + 4)).sort(() => Math.random() - .5).slice(0, n).map(x => gItem(x, g.ask)); }
+const ROUNDS = {
+  words: () => ({ id: "w:" + S.wset + ":" + S.wdir + ":" + S.wmode, title: setName(S.wset) + " · " + (S.wdir === "en-nl" ? "English → Dutch" : "Dutch → English"), items: pickWords(S.wset, 10).map(w => wordItem(w, S.wdir, S.wmode)) }),
+  trial: () => ({ id: "trial", title: "The Trial: a bit of everything", items: shuffle([].concat(
+      pickWords(0, 2).map(w => wordItem(w, "en-nl", "choose")), pickWords(0, 2).map(w => wordItem(w, "nl-en", "choose")), pickWords(0, 2).map(w => wordItem(w, "nl-en", "type")),
+      ...GRAMMAR[L()].map(g => gRound(g.id, L() === "mavo" ? 2 : 1)))).slice(0, 12) })
+};
+function makeRound(kind) { if (ROUNDS[kind]) return ROUNDS[kind]();
+  if (kind.startsWith("g:")) { const g = gDef(kind.slice(2)); return { id: kind, title: g.t, items: gRound(g.id, 10) }; }
+  if (kind.startsWith("r:")) { const t = TEXTS[L()].find(x => x.id === kind.slice(2)); return { id: kind, title: "Reading · " + t.title, items: readItems(t) }; } }
+
+/* ---------- stars and rank ---------- */
+const best = () => store.get("best:" + L(), {});
+const starsFor = (right, n) => { const p = right / n; return p === 1 ? 3 : p >= 0.8 ? 2 : p >= 0.6 ? 1 : 0; };
+const starStr = n => "★".repeat(n) + "☆".repeat(3 - n);
+const totalStars = () => Object.values(best()).reduce((s, v) => s + v, 0);
+const RANKS = [[0, "Rookie"], [4, "Scout"], [9, "Tracker"], [15, "Hunter"], [22, "Hero of the forest"], [30, "Legend of the mountain"]];
+const rank = () => { const t = totalStars(); return RANKS.filter(r => t >= r[0]).pop()[1]; };
+const RADIO = ["Helicopter seen over the forest. Nobody ordered one.", "President still missing one shoe.", "Boy, 13, finds something very big in the woods.", "Deer not impressed by hunter's deer sound.",
+  "Bodyguard ‘acting a bit strange’, say passengers.", "Freezer missing from mountain camp.", "Local bear refuses to comment.", "Weather in the mountains: snow, then more snow."];
+
+/* ---------- screens ---------- */
+function render(html, keep) { $("#app").innerHTML = html; if (!keep) window.scrollTo(0, 0); }
+const mast = () => `<header class="mast"><svg viewBox="0 0 400 38" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" d="M0 38 L0 26 L30 8 L55 24 L80 4 L110 26 L135 14 L160 28 L190 6 L220 27 L250 12 L275 25 L305 3 L335 24 L360 13 L400 30 L400 38 Z"/></svg><h1>Big <span>Game</span></h1><div class="sub">The Trial · Year 1${S.level ? " · " + LEVELS[S.level].name : ""}</div></header>`;
+const levelChips = () => `<div class="level" role="group" aria-label="Level">${Object.keys(LEVELS).map(l => `<button class="chip ${S.level === l ? "on" : ""}" data-a="level" data-v="${l}">${LEVELS[l].name}</button>`).join("")}</div>`;
+function home() {
+  R = null; if (!S.level) return render(`${mast()}<div class="result"><p style="font-size:1.2rem;margin-top:0"><b>Which class are you in?</b></p>${levelChips()}<p class="note">You can change this later.</p></div>`);
+  const b = best(), t = totalStars(), nextRank = RANKS.find(r => r[0] > t), nsets = LEVELS[L()].sets; if (S.wset > nsets) S.wset = 1;
+  const card = (a, k, title, d, id) => `<button class="card" data-a="${a}"><div class="k">${esc(k)}</div><div class="t">${esc(title)}</div><div class="d">${esc(d)}</div>${id ? `<div class="stars" aria-label="${b[id] || 0} of 3 stars">${starStr(b[id] || 0)}</div>` : ""}</button>`;
+  const wid = "w:" + S.wset + ":" + S.wdir + ":" + S.wmode, sets = Array.from({ length: nsets }, (_, i) => i + 1).concat(0);
+  render(`${mast()}${levelChips()}<div class="ticker"><b>RADIO</b>${esc(RADIO[Math.floor(Math.random() * RADIO.length)])}</div>
+  <div class="press"><span>Your rank: <b>${rank()}</b></span><span class="stars" aria-label="${t} stars">★ ${t}</span></div>
+  <p class="note">${nextRank ? `${nextRank[0] - t} more star${nextRank[0] - t === 1 ? "" : "s"} to become <b>${nextRank[1]}</b>.` : "There is a picture of you in the Hunting Lodge now."} Every round gives up to three stars.</p>
+  <h2>Words, both ways</h2>
+  <div class="opts" role="group" aria-label="Which words">${sets.map(s => `<button class="chip ${S.wset === s ? "on" : ""}" data-a="wset" data-v="${s}">${setName(s)}</button>`).join("")}</div>
+  <div class="opts" role="group" aria-label="Direction"><button class="chip ${S.wdir === "en-nl" ? "on" : ""}" data-a="wdir" data-v="en-nl">English → Dutch</button><button class="chip ${S.wdir === "nl-en" ? "on" : ""}" data-a="wdir" data-v="nl-en">Dutch → English</button>
+   <button class="chip ${S.wmode === "choose" ? "on" : ""}" data-a="wmode" data-v="choose">Choose</button><button class="chip ${S.wmode === "type" ? "on" : ""}" data-a="wmode" data-v="type">Type</button></div>
+  <div class="grid">${card("go:words", setName(S.wset), "Practise these words", (S.wdir === "en-nl" ? "English → Dutch" : "Dutch → English") + ", " + (S.wmode === "choose" ? "choose the answer" : "type the answer"), wid)}${card("list", "Word list", "Look at the list first", WORDS[L()].filter(w => S.wset === 0 || w.set === S.wset).length + " words")}</div>
+  <h2>Grammar</h2>
+  <div class="grid">${GRAMMAR[L()].map(g => card("go:g:" + g.id, g.k, g.t, g.d, "g:" + g.id)).join("")}${card("rules", "Help", "The rules, short", "With examples from the forest")}</div>
+  <h2>Reading</h2>
+  <div class="grid">${TEXTS[L()].map(x => card("read:" + x.id, x.kind, x.title, x.q.length + " questions", "r:" + x.id)).join("")}</div>
+  <h2>The Trial</h2>
+  <div class="grid">${card("go:trial", "Mixed", "A bit of everything", "Twelve questions: words and grammar.", "trial")}</div>
+  <p class="note" style="margin-top:26px">Your stars stay on this device. Nothing is sent anywhere.</p>`);
+}
+function list() { const ws = WORDS[L()].filter(w => S.wset === 0 || w.set === S.wset);
+  render(`${mast()}<div class="top"><button class="btn ghost" data-a="home">← Back</button><b>${setName(S.wset)}</b><span>${ws.length} words</span></div><table class="v">${ws.map(w => `<tr><td><b>${esc(w.en)}</b> <button class="say" data-a="say" data-v="${esc(w.en)}" aria-label="listen">🔊</button></td><td>${esc(w.show.join(" / "))}</td></tr>`).join("")}</table><div class="row"><button class="btn" data-a="go:words">Practise these words →</button></div>`); }
+function rules() { const h = L() === "havo";
+  render(`${mast()}<div class="top"><button class="btn ghost" data-a="home">← Back</button><b>The rules, short</b><span></span></div>
+  <h2>Present simple: always, often, sometimes, never</h2><div class="rule">I / you / we / they: <b>the verb</b>. &nbsp; he / she / it: <b>verb + s</b>.<br>I <b>live</b> in Finland. Oskari <b>lives</b> in Finland. The hunters <b>meet</b> every year.${h ? `<br>Spelling: worry → he <b>worries</b> · watch → she <b>watches</b> · miss → he <b>misses</b> · go → he <b>goes</b>` : ""}<br>You also use it to tell what happens in a story.</div>
+  <h2>Present continuous: happening now</h2><div class="rule"><b>am / are / is + verb + -ing</b><br>I <b>am hiding</b>. You <b>are making</b> too much noise. The helicopter <b>is landing</b>. We <b>are running</b>.</div>
+  ${h ? `<h2>Simple or continuous?</h2><div class="rule">Look for the signal word.<br><b>always, often, usually, sometimes, never, every year</b> → simple: Dad often <b>tells</b> stories.<br><b>now, right now, at the moment, Look!, Listen!</b> → continuous: Listen! Somebody <b>is calling</b> my name.</div>` : ""}
+  <h2>he or him?</h2><div class="rule">Before the verb: <b>I, you, he, she, it, we, they</b>.<br>After a verb, or after a word like to, at, with: <b>me, you, him, her, it, us, them</b>.<br><b>He</b> is lost. Oskari helps <b>him</b>. <b>They</b> are near. Can you see <b>them</b>?</div>
+  <h2>my, his, their</h2><div class="rule"><b>my, your, his, her, its, our, their</b> + a noun.<br>I take <b>my</b> bow. The President looks for <b>his</b> shoe. The men get into <b>their</b> helicopter.</div>
+  ${h ? `<h2>Adjective or adverb?</h2><div class="rule">An <b>adjective</b> says something about a person or thing: The forest is <b>quiet</b>. He is a <b>nervous</b> man.<br>An <b>adverb</b> says how somebody does something: adjective + <b>-ly</b>. Oskari walks <b>quietly</b>. He laughs <b>nervously</b>.<br>Spelling: angry → <b>angrily</b>, happy → <b>happily</b>. Irregular: good → <b>well</b>.</div>` : ""}
+  <div class="row"><button class="btn" data-a="go:g:ps">Practise →</button></div>`); }
+function textHTML(t, full) { return `<div class="text ${full ? "full" : ""}" id="txt"><h3>${esc(t.title)}</h3>${t.p.map(p => `<p>${p}</p>`).join("")}<div class="gl"><b>Words:</b> ${esc(t.words)}</div></div>`; }
+function readIntro(id) { const t = TEXTS[L()].find(x => x.id === id); render(`${mast()}<div class="top"><button class="btn ghost" data-a="home">← Back</button><b>Reading</b><span>${t.q.length} questions</span></div>${textHTML(t, true)}<p class="note">Read the text first. You can still see it when you answer the questions.</p><div class="row"><button class="btn" data-a="go:r:${t.id}">To the questions →</button></div>`); }
+
+function start(kind) { const r = makeRound(kind); R = { kind, id: r.id, title: r.title, items: r.items, i: 0, right: 0, miss: [], st: null }; next(true); }
+function next(first) { if (!first) R.i++; if (R.i >= R.items.length) return finish(); R.st = { done: false, pick: null, res: null, tries: 0, typed: "" }; draw(true); }
+function draw(fresh) { const it = R.items[R.i], st = R.st, old = $("#txt"), sc = old && !fresh ? old.scrollTop : 0, keep = !!it.text && !(fresh && R.i === 0);
+  const fb = st.done ? `<div class="fb"><span class="stamp ${st.res === "right" ? "ok" : "no"}">${st.res === "right" ? "BULLSEYE ✔" : "NOT YET"}</span>${st.res === "right" ? (st.tries > 1 ? `<div>Right the second time: <b>${esc(it.show)}</b></div>` : "") : `<div>The right answer: <b>${esc(it.show)}</b></div>`}${it.why ? `<div class="why">${esc(it.why)}</div>` : ""}</div>` : st.res === "near" ? `<div class="fb"><span class="stamp near">ALMOST</span><div>One letter is wrong. Check your spelling and try once more.</div></div>` : "";
+  render(`${mast()}<div class="top"><button class="btn ghost" data-a="home">← Stop</button><span>${esc(R.title)}</span><span>${R.i + 1} / ${R.items.length}</span></div><div class="bar"><i style="width:${Math.round(100 * R.i / R.items.length)}%"></i></div>
+  ${it.text ? textHTML(it.text) : ""}
+  <div class="q" id="qq"><div class="ask">${esc(it.ask)}</div>
+   ${it.big ? `<div class="big">${esc(it.big)}${it.speak ? ` <button class="say" data-a="say" data-v="${esc(it.speak)}" aria-label="listen">🔊</button>` : ""}</div>` : ""}
+   ${it.sent ? `<div class="sent">${it.sent}</div>` : ""}${it.base ? `<div class="base">${esc(it.base)}</div>` : ""}
+   ${it.kind === "choose" ? `<div class="ans">${it.options.map((o, k) => `<button class="a ${st.done ? (o === it.right ? "right" : k === st.pick ? "wrong" : "dim") : ""}" data-a="pick" data-v="${k}" ${st.done ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`
+     : `<form class="type" data-f="type"><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type your answer" value="${esc(st.typed)}" ${st.done ? "disabled" : ""} aria-label="your answer"><button class="btn" ${st.done ? "disabled" : ""}>Check</button></form>`}
+   ${fb}
+   ${st.done ? `<div class="row"><button class="btn" data-a="next" id="nx">${R.i + 1 < R.items.length ? "Next →" : "See the result →"}</button>${it.speakAfter ? `<button class="say" data-a="say" data-v="${esc(it.speakAfter)}" aria-label="listen">🔊</button>` : ""}</div>` : ""}</div>`, keep);
+  if (sc && $("#txt")) $("#txt").scrollTop = sc;
+  if (it.text && st.done && $("#nx") && $("#nx").scrollIntoView) $("#nx").scrollIntoView({ block: "nearest" });
+  const f = st.done ? $("#nx") : $("#in"); if (f && !it.text && !("ontouchstart" in window)) f.focus();
+}
+function settle(res) { const it = R.items[R.i], st = R.st; st.done = true; st.res = res; const m = missed();
+  if (res === "right") { R.right++; if (m[it.key]) { m[it.key] = Math.max(0, m[it.key] - 1); if (!m[it.key]) delete m[it.key]; } }
+  else { m[it.key] = (m[it.key] || 0) + 1; R.miss.push(it); }
+  store.set("missed", m); draw(); }
+function finish() { const n = R.items.length, s = starsFor(R.right, n), b = best(); if (!(R.id in b) || s > b[R.id]) { b[R.id] = s; store.set("best:" + L(), b); }
+  const line = s === 3 ? "Bullseye every time. Your dad is proud. He is not saying it, but he is." : s === 2 ? "Good hunting. One or two arrows went into the trees." : s === 1 ? "Not bad, but the deer got away. Have another go." : "The forest wins this time. Look at the answers and try again.";
+  const kind = R.kind;
+  render(`${mast()}<div class="result"><div class="k note">${esc(R.title)}</div><div class="n">${R.right} / ${n}</div><div class="stars">${starStr(s)}</div><p>${line}</p>
+   ${R.miss.length ? `<ul class="miss">${R.miss.map(it => `<li><span>${it.big ? esc(it.big) : it.sent.replace(/<u><\/u>/g, "…")}</span><b>${esc(it.show)}</b></li>`).join("")}</ul>` : ""}
+   <div class="row" style="justify-content:center"><button class="btn" data-a="go:${kind}">Again</button><button class="btn ghost" data-a="home">Back to camp</button></div>
+   <p class="note">Your rank: <b>${rank()}</b> · ★ ${totalStars()}</p></div>`);
+  R = null; }
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => { const el = e.target.closest("[data-a]"); if (!el) return; const a = el.dataset.a, v = el.dataset.v;
+  if (a === "home") return home(); if (a === "list") return list(); if (a === "rules") return rules(); if (a === "say") return say(v);
+  if (a === "level") { S.level = v; store.set("level", v); return home(); }
+  if (a === "wset") { S.wset = +v; store.set("wset", S.wset); return home(); } if (a === "wdir") { S.wdir = v; store.set("wdir", v); return home(); } if (a === "wmode") { S.wmode = v; store.set("wmode", v); return home(); }
+  if (a.startsWith("read:")) return readIntro(a.slice(5));
+  if (a.startsWith("go:")) return start(a.slice(3));
+  if (a === "pick" && R && !R.st.done) { R.st.pick = +v; R.st.tries = 1; return settle(R.items[R.i].options[+v] === R.items[R.i].right ? "right" : "wrong"); }
+  if (a === "next" && R) return next(); });
+document.addEventListener("submit", e => { if (!e.target.matches('[data-f="type"]')) return; e.preventDefault(); if (!R || R.st.done) return; const it = R.items[R.i], st = R.st; st.typed = $("#in").value; const j = judge(st.typed, it.accepted, it.strict); if (j === "empty") return;
+  st.tries++; if (j === "right") return settle("right"); if (j === "near" && st.tries === 1) { st.res = "near"; return draw(); } settle("wrong"); });
+home();
+</script>
+</body>
+</html>
