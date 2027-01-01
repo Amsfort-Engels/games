@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Into the eye of the storm</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--sea:#0b5a60;--sea2:#07434a;--foam:#eafaf6;--raft:#ffd426;--bg:light-dark(#fff,#08282c);--ink:light-dark(#0c2b2f,#eafaf6);--soft:light-dark(#e4f4f0,#0f3a40);--line:light-dark(#b9d8d3,#2a5b61);--dim:light-dark(#46676b,#a9cdc9);--good:light-dark(#0b6b3a,#7fe0a8);--goodbg:light-dark(#d9f5e3,#0f4a33);--bad:light-dark(#a3241b,#ffb3a8);--badbg:light-dark(#fde3df,#57231f);--link:light-dark(#0b5a60,#8fe3da)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Avenir Next",Avenir,"Trebuchet MS","Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}h1{font-size:clamp(34px,6vw,52px)}h2{font-size:30px}h3{font-size:20px}p{margin:0;max-width:65ch}
+.band{padding:clamp(20px,4vw,44px) max(5vw,16px)}.in{max-width:1080px;margin:auto}[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 18px;border:2px solid var(--link);border-radius:12px;background:none;cursor:pointer;color:var(--ink)}
+button:hover{background:var(--soft)}button.go{background:var(--raft);border-color:var(--raft);color:#0c2b2f;font-weight:700}button.go:hover{filter:brightness(.94)}
+button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+:focus-visible{outline:3px solid #ff7a59;outline-offset:2px}
+input[type=text],textarea,select{width:100%;padding:11px 13px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.gap{display:grid;gap:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:linear-gradient(var(--sea),var(--sea2));color:var(--foam)}
+.top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center}
+.top p{margin-top:14px;font-size:18px}
+#storm{width:100%;max-width:480px;display:block;margin:auto}
+@keyframes sp{to{transform:rotate(-360deg)}}#rings{animation:sp 90s linear infinite;transform-origin:200px 200px}
+@media(max-width:640px){.top .in{grid-template-columns:minmax(0,1fr)}#storm{max-width:310px}}
+.tasks{display:grid;gap:0}
+.tasks button{display:grid;grid-template-columns:minmax(0,1fr) 110px 52px;gap:14px;align-items:center;text-align:left;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:16px 4px}
+.tasks b{display:block;font-size:20px;line-height:1.2}.tasks small{font-size:15px;color:var(--dim)}
+.bar{height:12px;border-radius:9px;background:var(--soft);overflow:hidden;display:block}.bar i{display:block;height:100%;background:var(--raft)}
+.tasks output{text-align:right;font-weight:700}
+@media(max-width:640px){.tasks button{grid-template-columns:minmax(0,1fr) 60px 46px;gap:10px}}
+</style>
+<header class="top band" id="head"><div class="in"><div><h1>Into the eye of the storm</h1><p>Practise for your English test. Every time you get something right, a part of the hurricane calms down. Calm all seven and you're in the eye: blue sky, no wind, ready for the test.</p><p id="next" style="font-weight:700"></p></div>
+<svg id="storm" viewBox="0 0 400 400" role="img" aria-label="A hurricane from above with seven rings. Rough rings still need practice, smooth rings are done."><g id="rings"></g><circle cx="200" cy="200" r="36" fill="#ffd426"/><text id="pct" x="200" y="209" text-anchor="middle" font-size="25" font-weight="700" fill="#0c2b2f"></text></svg></div></header>
+<main class="band"><div class="in">
+<section id="v-home"><div class="tasks" id="tasks"></div>
+<div class="row" style="margin-top:26px"><button class="go" data-to="test">Do a practice test</button><p style="font-size:15px;color:var(--dim)">New questions every time, in the same form as the real one.</p></div>
+<p style="font-size:15px;color:var(--dim);margin-top:30px">Your answers and progress stay in this browser, on this device. Nobody else can see them, not even your teacher. Do you share this iPad? Then press the button below when you stop. If you use another phone or laptop, you start again.</p>
+<div class="row" style="margin-top:10px"><button id="wipe">Start again from zero</button><span id="sure" class="row" hidden><span>Delete all your progress?</span><button id="wy">Yes, delete it</button><button id="wn">No, keep it</button></span></div></section>
+<style>
+.q{display:grid;gap:18px;max-width:720px}.q .big{font-size:clamp(23px,4.6vw,32px);line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}.opts button{text-align:left;padding:12px 16px}
+.opts .r,.r{background:var(--goodbg);border-color:var(--good);color:var(--ink)}.opts .w,.w{background:var(--badbg);border-color:var(--bad);color:var(--ink)}
+.fb{padding:14px 16px;border-radius:12px;border:2px solid}.fb b{font-size:19px}
+.meter{display:flex;gap:12px;align-items:center;font-size:15px;color:var(--dim)}.meter .bar{flex:1}
+u{text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--raft)}
+.hint{font-size:15px;color:var(--dim)}
+details{border:2px solid var(--line);border-radius:12px;padding:12px 16px}summary{cursor:pointer;font-weight:700;min-height:28px}details p,details ul{margin:10px 0 0}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+td button{min-height:38px;padding:3px 12px;font-size:15px}
+.tq{padding:16px 0;border-bottom:1px solid var(--line);display:grid;gap:10px}.tq select,.tq input[type=text]{max-width:340px}
+label.o{display:flex;gap:10px;align-items:flex-start;padding:7px 4px;cursor:pointer}label.o input{width:20px;height:20px;margin-top:3px;flex:none}
+.story input{display:inline-block;width:9.5em;padding:5px 8px;margin:3px 2px}.story{line-height:2.3}
+.count{font-weight:700}
+</style>
+<section id="v-work" hidden class="gap"><div><button data-to="home">Back to the storm</button></div><div id="work" class="gap"></div></section>
+</div></main>
+<script>
+// Words: english | dutch (alternatives with /) | sentence, with the word in {braces}
+const SETS = {
+"Lesson 1": `
+craze|gekte/rage|Skating backwards to school was a {craze} for about two weeks.
+take part in|deelnemen aan/meedoen aan|Our whole class wants to {take part in} the dance battle.
+sighting|waarneming|There was another {sighting} of the big black cat near the park.
+flying saucer|vliegende schotel|It wasn't a {flying saucer}, it was my neighbour's drone.
+drift|drijven|Without an engine, a boat can {drift} for days.
+influence|beïnvloeden|Don't let one bad mark {influence} the rest of your week.
+actually|eigenlijk|I said I was ill, but {actually} I was just tired.
+in possession of|in bezit van|The police found him {in possession of} eleven stolen bikes.
+prove|bewijzen|You say I ate your sandwich, but you can't {prove} it.
+suicide|zelfmoord/zelfdoding|If you ever think about {suicide}, please talk to someone. You can call 113.
+invasion|invasie|Every summer there is an {invasion} of wasps in our garden.
+mass|massa|My brother's hair is one big {mass} of curls.
+interrupt|verstoren/onderbreken|Please don't {interrupt} me while I'm gaming.
+extraterrestrial|buitenaards|She believes that {extraterrestrial} life really exists.
+rotate|ronddraaien/draaien|If you {rotate} your phone, the video gets bigger.
+beam of light|lichtstraal|Suddenly a {beam of light} came through the clouds.
+barn|schuur|The cows sleep in the {barn} in winter.
+circumstances|omstandigheden|Flying a plane in these {circumstances} is very dangerous.
+turn out|blijken|Strange stories often {turn out} to be false.
+top|bovenkant/top|He climbed to the {top} of the boat, because the rest was under water.
+across|in doorsnede/breed|The pizza was so big: it was fifty centimetres {across}!
+calculate|berekenen/uitrekenen|Can you {calculate} how much money we need for the trip?
+employee|medewerker/werknemer|The supermarket is looking for a new {employee} for the weekend.
+estimate|inschatten/schatten|I {estimate} that about two hundred people were at the party.
+similar|soortgelijk/vergelijkbaar|Our phones look {similar}, so I always pick up the wrong one.
+wreckage|wrak/wrakstukken|After the storm there was {wreckage} all over the beach.
+tinfoil|aluminiumfolie|Some people wear hats made of {tinfoil} because they're afraid of aliens.
+disk|schijf|The moon looked like a bright silver {disk}.
+kite|vlieger|There was so much wind that my {kite} broke.
+invert|omdraaien/omkeren|If you {invert} the letter M, it looks like a W.`,
+"Lesson 2": `
+sift through|doorzoeken|I had to {sift through} my whole bag to find one pen.
+involved with|betrokken bij|My aunt is {involved with} a group that helps homeless cats.
+be in on|meedoen/meedoen aan|If you're planning a surprise party, I want to {be in on} it!
+janitor|conciërge|The {janitor} has the keys to every room in the school.
+explosion|explosie/ontploffing|There was a loud {explosion} in the science room, but nobody was hurt.
+conspiracy|samenzwering/complot|He thinks the school lunch is part of a {conspiracy}.
+device|apparaat|You can use any {device} for this: a phone, a tablet or a laptop.
+demolition|sloop|The {demolition} of the old swimming pool starts on Monday.
+source|bron|Always check the {source} before you share a story.
+control|beheersen/controleren|It was hard to {control} the plane in that wind.
+jet fuel|vliegtuigbrandstof|A big plane needs thousands of litres of {jet fuel}.
+awkward|ongemakkelijk|It was so {awkward} when I waved back at the wrong person.
+cover a story|verslag doen van een verhaal|The newspaper sent someone to {cover a story} about the storm.
+basement|kelder|We keep our old toys in the {basement}, under the house.
+elevator|lift|The {elevator} is broken, so we have to take the stairs.
+relative|familielid|At the wedding I met a {relative} that I had never seen before.
+debunk|ontmaskeren/ontkrachten|This website wants to {debunk} fake stories.
+office equipment|kantooruitrusting/kantoorapparatuur|They bought desks, printers and other {office equipment}.
+be responsible for|verantwoordelijk zijn voor|If you get a dog, you will {be responsible for} it every day.
+excuse|excuus/smoes|"My hamster ate my homework" is not a good {excuse}.
+Islamic|islamitisch/islamitische|Ramadan is the ninth month of the {Islamic} year.
+convincing|overtuigend/overtuigende|Her story was so {convincing} that everybody believed it.`,
+"Lesson 3": `
+remarkable|merkwaardig/opvallend/opmerkelijk|It's {remarkable} that the babies slept through the storm.
+satirical|satirisch/om iets belachelijk te maken|It's a {satirical} website: all the news on it is a joke.
+opinion|mening|In my {opinion}, pineapple belongs on pizza.
+misleading|misleidend/misleidende|The photo was {misleading}: the hotel was really very small.
+silly|gek/dwaas|We were being {silly} and couldn't stop laughing.
+crap|poep/troep|There's dog {crap} on my new shoes!
+manure|mest|The farmer puts {manure} on his fields, and you can smell it in town.
+container|bak/bakje|Put the rest of the pasta in a {container} and keep it for tomorrow.
+fine|boete|My dad got a {fine} because he parked on the pavement.
+several|verschillende/meerdere|I called you {several} times, but you didn't answer.
+sentenced to|veroordeeld tot|The thief was {sentenced to} two years in prison.
+replace|vervangen|I broke the screen, so I have to {replace} it.
+content|inhoud|She makes funny {content} for TikTok.
+immediately|onmiddellijk/meteen/direct|When the alarm rang, everybody left the building {immediately}.
+revenge|wraak|He took {revenge} on his sister by hiding her phone.
+vehicle|voertuig|A motorcycle was the fastest {vehicle} on the busy road.`,
+"More words": `
+postpone|uitstellen|It's raining, so let's {postpone} the barbecue.
+predict|voorspellen|It's hard to {predict} where a hurricane will go.
+glare at|boos kijken naar|My mother can {glare at} me without saying a word.
+embarrassing|gênant/beschamend|Calling your teacher "Mum" is so {embarrassing}.
+inappropriate|ongepast/ongepaste|It's {inappropriate} to make jokes at a funeral.
+whisper|gefluister/fluisteren|It was so quiet that you could hear a {whisper}.
+jeopardise|in gevaar brengen|One stupid photo could {jeopardise} your job.
+wrap|inpakken|Can you {wrap} this present for me?
+harmless|ongevaarlijk/onschuldig|Don't be afraid of that spider, it's {harmless}.
+allow|toestaan|My parents don't {allow} phones at the dinner table.
+towel|handdoek|The babies were sleeping in a {towel} in the bathroom.
+bucket|emmer|He used a {bucket} to throw the water out of the boat.
+fart|scheet|Somebody let out a {fart} and the whole class went quiet.
+deny|ontkennen|I saw you take the last cookie, so don't {deny} it.
+disturbance|verstoring|The noise outside was a {disturbance} during the test.
+unharmed|ongedeerd|The car was broken, but the driver was {unharmed}.
+business|bedrijf/zaak|My uncle has his own {business}: he repairs boats.
+elected|verkozen/gekozen|She was {elected} class president with twenty votes.
+swear|vloeken|My grandmother doesn't like it when people {swear}.
+animal species|diersoort/diersoorten|The manatee is an {animal species} that lives in warm water.
+baby stroller|kinderwagen/wandelwagen|With twins you need an extra wide {baby stroller}.
+ribbon|lintje/lint|She put a red {ribbon} around the present.
+dye|verven|I want to {dye} my hair blue this summer.
+straight|recht/rechtdoor|He couldn't keep the plane {straight} in the wind.
+silence|stilte|After his joke there was only {silence}.
+pregnant|zwanger|My sister is {pregnant}, so I'm going to be an uncle!
+shrink|krimpen|If you wash that sweater too hot, it will {shrink}.
+dust|stof|There was a thick layer of {dust} on top of the cupboard.
+claim|beweren|Some people {claim} that the earth is flat.
+suspicious|wantrouwend/verdacht|I get {suspicious} when my little brother is very quiet.
+main|belangrijkste|Max is one of the {main} characters in the book.
+reliable|betrouwbaar/betrouwbare|My old bike is ugly but {reliable}.`,
+"Linking words": `
+besides|daarnaast/bovendien|I don't want to go out. {Besides}, I have no money.
+especially|vooral/met name|I love the sea, {especially} on a stormy day.
+particularly|in het bijzonder/vooral|The coast is dangerous, {particularly} for small boats.
+regarding|betreffende/over|We got an email {regarding} the school trip.
+despite|ondanks|{Despite} the rain, we had a great day.
+instead of|in plaats van|He took the stairs {instead of} the elevator.
+though|hoewel|She went to the party, {though} she was very tired.
+although|hoewel|{Although} the plane was old, it was strong.
+since|aangezien|{Since} you were late, we started without you.
+as|aangezien|{As} it was getting dark, we went home.
+due to|vanwege/door|The match was cancelled {due to} the bad weather.
+in order to|om te/om|You have to study {in order to} pass the test.
+only if|alleen als|You can borrow my jacket, but {only if} you give it back.
+afterwards|daarna/achteraf|We went swimming and {afterwards} we had chips.
+finally|uiteindelijk/eindelijk|After three hours in the car we {finally} arrived.
+initially|aanvankelijk/in het begin|{Initially} I didn't like the book, but then it got exciting.
+eventually|uiteindelijk|He tried again and again, and {eventually} it worked.
+while|terwijl|My phone rang {while} I was giving my presentation.
+so|dus|I missed the bus, {so} I had to walk.
+next|vervolgens/daarna|First you break the eggs. {Next}, you add the milk.
+in the first place|in de eerste plaats|I can't go. {In the first place}, I'm ill, and in the second place, I wasn't invited.`
+};
+
+const IRR = "be was/were|bend bent|bend_down bent_down|begin began|become became|blow blew|build built|burst burst|can could|catch caught|come came|cost cost|dig dug|drive drove|fall fell|feel felt|fight fought|find found|forget forgot|fly flew|get got|give gave|go went|have had|hear heard|hide hid|hit hit|hold held|hold_out held_out|hurt hurt|keep kept|know knew|kneel_down knelt_down|lead_back led_back|lose lost|make made|pay paid|prove proved/proven|quit quit|rise rose|run ran|sit sat|say said|see saw|stand_up stood_up|take took|teach taught|tell told|think thought|throw threw|wake woke|wear wore|win won|write wrote";
+
+// Past: {answer|verb|C or S}. Every sentence here is made up.
+const PAST = [
+"While Max {was flying|fly|C} the plane, Ikemi looked for her father.",
+"The engine {died|die|S} three times and then it stopped completely.",
+"Hiru {was catching|catch|C} fish when the weather changed.",
+"Ikemi {threw|throw|S} the stone into the water.",
+"I {was doing|do|C} my homework when the lights went out.",
+"We {were waiting|wait|C} for the bus when a duck walked past.",
+"My phone {fell|fall|S} into the toilet yesterday.",
+"While the teacher {was explaining|explain|C} the grammar, Sam fell asleep.",
+"The wind {blew|blow|S} the door open with one big bang.",
+"Rick {was putting|put|C} up the shutters when the hurricane hit.",
+"She {found|find|S} ten euros in her old coat this morning.",
+"They {were having|have|C} dinner when somebody knocked on the door.",
+"The dog {took|take|S} my sandwich and ran away.",
+"I {didn't hear/did not hear|not hear|S} the alarm this morning, so I was late.",
+"He {wasn't listening/was not listening|not listen|C} when his mother told him to take the bin out.",
+"At eight o'clock last night I {was watching|watch|C} a film with my sister.",
+"The police {caught|catch|S} the thief behind the supermarket.",
+"My brother {was wearing|wear|C} my shirt when I came home!",
+"The boat {hit|hit|S} a rock a few seconds later.",
+"While we {were standing|stand|C} in the rain, the bus drove past us.",
+"Max {got|get|S} on his motorcycle and left.",
+"The babies {were sleeping|sleep|C} when the window broke.",
+"She {opened|open|S} the box and started to scream.",
+"It {was raining|rain|C} when we left the house.",
+"I {was dreaming|dream|C} about holidays when you woke me up.",
+"The film {began|begin|S} at half past eight.",
+"Somebody {took|take|S} my bike while I was buying chips.",
+"What {were you doing|you / do|C} when I called you last night?",
+"How much {did your phone cost|your phone / cost|S}? It was 200 euros.",
+"Ikemi {was crying|cry|C} in her car when Max arrived.",
+"We {were laughing|laugh|C} so hard that we didn't see the teacher.",
+"He {quit|quit|S} his job last Friday."
+];
+const STORIES = [
+{t:"Llama takes the tram", p:"Last Tuesday a llama {got|get|S} on tram number 7. Nobody {knew|know|S} where it came from. While the tram {was driving|drive|C} through the city centre, the llama looked out of the window. \"I {was listening|listen|C} to music when I felt something warm in my neck,\" said student Noor. \"At first I {thought|think|S} it was my friend.\" The driver stopped the tram and {told|tell|S} everybody to get out. While the passengers {were taking|take|C} photos, the llama quietly ate somebody's hat. In the end a farmer {came|come|S} to pick it up. He paid for the hat."},
+{t:"Goat wins school election", p:"The students of a small school {wanted|want|S} a new class president. While they {were discussing|discuss|C} the names, a goat walked into the room. It {stood|stand|S} on a table and looked at everybody. \"It {was eating|eat|C} the voting papers when the teacher came in,\" said one student. The teacher {didn't laugh/did not laugh|not laugh|S}. She counted the papers that were left, and the goat {had|have|S} the most votes. While the students {were cheering|cheer|C}, the goat ran outside. It never {gave|give|S} a speech."},
+{t:"Man saves pizza from storm", p:"It {was raining|rain|C} hard when Tim left the pizza shop on Friday night. He {held|hold|S} the box under his coat and started to walk. While he {was crossing|cross|C} the bridge, a strong wind hit him. His hat {flew|fly|S} into the river and his umbrella broke. \"I {lost|lose|S} everything,\" he said later, \"but I never let go of the box.\" His friends {were sitting|sit|C} on the couch when he came in. They {didn't ask/did not ask|not ask|S} if he was all right. They {took|take|S} the pizza."}
+];
+
+// Linking: sentence with ___, right answer first, then three that don't fit, then why
+const LINK = [
+["I love dogs, ___ I'm allergic to them.","but","because","or","such as","maar: een tegenstelling"],
+["Max is brave. He is ___ very kind.","also","but","if","while","ook: extra informatie"],
+["I want chips, and a milkshake ___.","as well","also","and","like","ook: 'as well' staat aan het eind van de zin"],
+["Ikemi was sad ___ her father didn't like Max.","because","so","or","but","omdat: dit is de oorzaak"],
+["The engine was broken, ___ Hiru couldn't go home.","so","because","or","while","dus: dit is het gevolg"],
+["Do you want to go by bus ___ by bike?","or","so","because","while","of: je moet kiezen"],
+["Somebody took my seat ___ I was in the toilet.","while","if","so","or","terwijl: twee dingen tegelijk"],
+["What would you do ___ you won a million euros?","if","so","but","also","als: het is (nog) niet echt zo"],
+["He likes dangerous sports, ___ surfing and climbing.","such as","so","because","if","zoals: er komen voorbeelden"],
+["There are many ways to practise. ___, you can write the words on small cards.","For example","Because","Such as","While","bijvoorbeeld: er komt een voorbeeld, en daarna een hele zin"],
+["___ I was five, I wanted to be a pilot.","When","So","But","Such as","toen: een moment in het verleden"],
+["First, read the question. ___, look for the answer in the text.","Next","Because","But","While","vervolgens: de volgorde"],
+["I'm not going. ___, it's too late, and in the second place, I'm tired.","In the first place","Next","For example","As well","in de eerste plaats: er komt ook een 'second place'"],
+["He packed some bread ___ a cooler full of beer.","and","but","because","if","en: extra informatie"],
+["Your sweater smells ___ wet dog.","like","also","so","and","als / zoals: je vergelijkt"],
+["___ the plane was very old, it could fly.","Although","Because","So","Despite","hoewel: een tegenstelling, en er komt een hele zin na"],
+["___ the storm, the babies slept.","Despite","Although","Because","So","ondanks: er komt géén hele zin na, alleen 'the storm'"],
+["She watched videos ___ doing her homework.","instead of","because","although","so","in plaats van"],
+["School was closed ___ the snow.","due to","because","so","although","vanwege: na 'because' komt een hele zin, na 'due to' niet"],
+["He works on Saturdays ___ save money for a guitar.","in order to","because","so","due to","om te: dit is het doel"],
+["You can come with us, but ___ you behave.","only if","so","despite","due to","alleen als: een voorwaarde"],
+["___ I hated the song, but now I love it.","Initially","Eventually","Finally","Afterwards","aanvankelijk: eerst was het anders"],
+["We looked for hours and ___ we found the key.","finally","initially","besides","despite","uiteindelijk: aan het eind"],
+["I don't like horror films. ___, I have to get up early tomorrow.","Besides","Despite","While","Although","bovendien: nog een reden erbij"],
+["We had dinner and ___ we played a game.","afterwards","initially","although","despite","daarna: de volgorde"],
+["I like all animals, ___ cats.","especially","because","due to","while","vooral"]
+];
+const OWN = [
+["as well","My sister plays football, and my brother plays football as well."],
+["like","I love watching scary films like the ones with sharks."],
+["for example","You can do many things here, for example swimming or sailing."],
+["in the first place","In the first place, I don't have enough money for that."],
+["when","I always listen to music when I am on my bike."],
+["because","I didn't go to school because I was very ill."],
+["while","My mother called me while I was playing a game."],
+["such as","I like warm countries such as Spain, Morocco and Italy."],
+["although","Although it was raining, we went to the beach anyway."],
+["so","I forgot my lunch, so my friend gave me a sandwich."]
+];
+
+// Book: question, right answer first, wrong ones, chapter, short extra
+const BOOK = [
+["Where does most of the story take place?",["In and around Miami, Florida","In Tokyo, Japan","On the coast of Senegal","In New York"],1,"Ikemi and Hiru live in Key Biscayne, close to Miami."],
+["Why does Ikemi tell Max that she can't see him anymore?",["Her father doesn't want her to date American men","She is in love with somebody else","She is moving back to Japan","Max drives his motorcycle too fast"],1,"She doesn't agree, but she feels she can't go against her father."],
+["Why does Max think that Hiru is unfair?",["Hiru himself married an American","Hiru has never met him","Hiru is a friend of Max's parents","Hiru wanted to be a pilot too"],1,"Ikemi's mother, Elizabeth, was American."],
+["What does Hiru think a man should be like?",["Patient, quiet and brave","Rich and good-looking","Funny and generous","Loud and strong"],1,"Max is loud and impatient, and that is exactly what Hiru hates."],
+["Where does the storm begin?",["Near the west coast of Africa","Near Cuba","Close to Miami","In the sea near Japan"],1,"Several storms blow together and travel west over warm water."],
+["What makes the storm grow on its way to America?",["Hot, wet air from the warm sea","Cold air from the north","Heavy rain over the land","Strong wind from Florida"],1,"Warm water is like food for a hurricane."],
+["What did Max want for Christmas when he was a boy?",["Books about the stars and a telescope","A motorcycle","A toy plane","A fishing boat"],2,"He has always loved the sky."],
+["What did Ross Peters do before he was Max's teacher?",["He flew a plane that chased hurricanes","He was a fisherman","He was a policeman in a helicopter","He worked as a weather forecaster"],2,"That is called a hurricane hunter."],
+["What is the Manatee?",["An old seaplane that belongs to Ross Peters","Hiru's fishing boat","A bar on the beach","A yellow life raft"],2,"Max helps his teacher to paint and repair it."],
+["What does Ross Peters say about the hurricane warning?",["He doesn't think the hurricane will reach them","He tells everybody to leave immediately","He wants to fly into it","He says hurricanes never change course"],2,"There are many warnings every year, and usually nothing happens. This time he is wrong."],
+["Why did Hiru buy a boat?",["He wanted to be alone after his wife died","He wanted to sell fish","He wanted to sail back to Japan","Ikemi asked him to buy one"],2,"At first the sea was an escape from his pain."],
+["Why is Hiru's boat called the Elizabeth?",["It was his wife's name","It was his mother's name","It is the name of an English queen","The boat already had that name"],2,""],
+["Why didn't Hiru go back to Japan after his wife's death?",["Ikemi was happy in America and he wanted her to be free","He didn't have enough money","He was afraid of flying","He had too many American friends"],2,"He thinks of her as a fish that swims free in the ocean."],
+["Why does Hiru miss the weather forecast?",["He is fighting with a very big fish","His radio is broken","He is asleep","He doesn't understand English"],2,""],
+["What happens to the twenty Americans on the Wave Dancer?",["They all die when the storm hits their boat","They find a hotel just in time","They are saved by a helicopter","They sail away from the storm"],3,"They thought they were safe because the boat was tied to the jetty."],
+["Why does Hiru stay at sea when the wind gets stronger?",["The fishing is better than ever","He can't find his way home","He is waiting for another boat","He wants to see the hurricane"],3,"And when he does want to go home, the engine won't start."],
+["What was Elaine's job before she married Rick?",["She worked in a fish packing factory","She was a teacher","She cleaned hotel rooms","She was a nurse"],3,"She hated the smell of the fish."],
+["Why didn't Rick and Elaine leave the island?",["Elaine thought their babies were too young to travel","They didn't have a car","They didn't hear the warnings","Rick had to stay at his school"],3,"The twins are only six days old."],
+["What is Rick doing when the hurricane hits?",["He is on the balcony with the storm shutters","He is making tea","He is asleep with the babies","He is driving home"],3,""],
+["Where do Rick, Elaine and the babies hide?",["In the bathroom","Under the bed","In the basement","In the car"],3,"It is a small room without windows."],
+["Why can't Ikemi find anybody in the marina who will help her?",["Nobody wants to go out to sea with a hurricane coming","Nobody knows her father","They are all on holiday","They think she is joking"],4,""],
+["How does Max find out that Hiru is missing?",["He calls Ikemi and she tells him","He hears it on the radio","Ross Peters tells him","He sees it in the newspaper"],4,"Then he comes to her in seven minutes."],
+["Why does nobody answer Hiru's Mayday calls at first?",["There are no other boats around","His radio is off","They don't understand him","They are angry with him"],4,"Everybody else knows that the hurricane is coming."],
+["What is the island of Nevis like after the hurricane?",["Brown and broken, with no water or electricity","Almost the same as before","Completely under water","Full of tourists"],5,""],
+["How do Rick and Elaine feel when they look at their broken home?",["Happy, because they are all alive","Angry with each other","Sad, because the babies are hurt","Afraid to go outside"],5,"They dance around the room."],
+["What was the Manatee used for in the past?",["As an air ambulance","As a hurricane hunter","As a bus for tourists","As a plane for the army"],6,"That's why there are no seats in the back."],
+["What is in the big yellow bag behind the seats?",["A life raft","A tent","Hiru's fishing things","Two parachutes"],6,"There is water, chocolate and a light in it."],
+["What does Hiru do so that Max and Ikemi can see him?",["He lights flares","He waves a blanket","He makes a fire","He shouts"],7,"The first light is white, the next one gives red smoke."],
+["Why doesn't Max land next to the Elizabeth?",["The waves are too high","He can't see the boat","There is no more fuel","Ikemi tells him not to"],7,"The plane would break up."],
+["What is Max's plan?",["Drop the life raft and pick Hiru up in the eye of the storm","Pull the boat back to Miami","Call a bigger ship","Wait until the next day"],7,""],
+["What does Hiru want when he hears that Ikemi is on the plane?",["Max must take her home immediately","She must jump into the sea","She must call the police","She must fly the plane"],7,"Max doesn't do what he says."],
+["What happens to the Elizabeth?",["She sinks","Max pulls her to land","She is thrown onto the beach","Hiru sells her"],8,"Hiru falls into the water, but he finds the line of the life raft."],
+["What is it like in the eye of the storm?",["Calm and sunny","Dark and very cold","Full of rain","Windier than anywhere else"],8,""],
+["What is wrong with Hiru when Max reaches the raft?",["He isn't breathing","He has broken his leg","He is very angry","He is asleep"],8,"Max gives him mouth-to-mouth until he coughs."],
+["How does the book end?",["Hiru asks Max to come and eat sushi","Max and Ikemi get married","Hiru goes back to Japan","Max stops flying"],8,"That is Hiru's way of saying that he likes Max now."]
+];
+const WHO = [
+["I work on an old seaplane after school with one of my students.","Ross Peters",2],
+["I learned the names of the stars on the beach at night.","Max",2],
+["I respect fish more than most people.","Hiru",2],
+["I hoped that somebody would take me away from the fish factory.","Elaine",3],
+["I am the head of a school, and I am twelve years older than my wife.","Rick",3],
+["I had to choose between two people I love.","Ikemi",1],
+["I died years ago, but my name is still on the water.","Elizabeth",2],
+["I pulled myself along a balcony on my knees.","Rick",3],
+["I opened the door of a flying plane and dropped something very important.","Ikemi",7],
+["I ate chocolate in a life raft.","Hiru",8],
+["I jumped into the sea with a line tied to my life jacket.","Max",8],
+["I was so happy to be alive that I kissed my husband on the nose.","Elaine",5]
+];
+const PEOPLE = ["Ikemi","Max","Hiru","Ross Peters","Elaine","Rick","Elizabeth"];
+const ORDER = [
+["Ikemi and Max on the beach","Hiru goes fishing and the weather is still beautiful","The engine of the Elizabeth doesn't start","Max picks Ikemi up on his motorcycle","Max and Ikemi drop the life raft"],
+["The storm starts near Africa","The hurricane hits Antigua","The hurricane hits Nevis","The hurricane hits Cuba","The hurricane moves towards Miami"],
+["Hiru catches a very big fish","Hiru tries to repair the engine","Hiru makes his last Mayday call","Hiru climbs into the life raft","Hiru wakes up on the plane"],
+["Max and Ikemi take a small boat to the seaplane","They hear Hiru's voice on the radio","They see a bright white light","They see blue sky and sunshine","Max swims to the raft"],
+["Rick drops a shutter with a loud crash","Elaine feels the window moving in the wind","Rick holds on to the rails of the balcony","The family hides in the bathroom","Rick and Elaine dance around the room"]
+];
+// Reading: every story is made up, except the last text, which gives real advice. Right answer first.
+const READ = [
+{t:"Seagull gets job at chip shop", lv:"Level 1: warm-up", note:"This story is fake.", p:[
+"A chip shop in the seaside town of Zandwijk has a remarkable new employee: a seagull called Kevin. For months, Kevin stole chips from almost every customer who left the shop. Owner Ria Visser tried everything. She put up a sign, she bought a plastic owl, and she even shouted at him in German. Nothing worked.",
+"Then Ria had an idea. \"I thought: if he wants chips so badly, he can work for them,\" she says. Every morning Kevin now gets one small bag of chips, without salt. In return, he sits on the roof and chases all the other seagulls away. Customers can finally eat in peace, and the shop is busier than ever.",
+"Not everybody is happy. The fish shop next door claims that the other seagulls have simply moved there. \"We had eleven of them on Saturday,\" says the owner, Bert. \"One of them took a whole herring out of my hand.\" Ria isn't worried. She has already told Bert what to do: \"Hire one.\""],
+q:[["Why did Ria give Kevin a 'job'?",["Because nothing else stopped him from stealing chips","Because she couldn't find any other employees","Because she feels sorry for hungry birds"],"Alinea 1 en 2: ze had alles al geprobeerd."],
+["What does Kevin have to do for his chips?",["Keep the other seagulls away","Bring the chips to the customers","Stay away from the shop"],"Alinea 2: 'chases all the other seagulls away'."],
+["Why is Bert, the owner of the fish shop, unhappy?",["The seagulls are now causing trouble at his shop","His customers go to Ria's chip shop","Kevin stole a herring from him"],"Alinea 3. Let op: een van de andere meeuwen pakte de haring, niet Kevin."],
+["'Hire one.' (paragraph 3) What does Ria mean?",["Bert should give a seagull a job as well","Bert should find a new employee for his shop","Bert should sell his shop"],"'One' gaat hier over een meeuw."],
+["Wat wordt er NIET in de tekst genoemd?",["Ria belde de politie over Kevin","Ria kocht een plastic uil","Ria schreeuwde in het Duits"],"Alinea 1 noemt het bord, de uil en het Duits."]]},
+{t:"Man found after eleven-year game of hide-and-seek", lv:"Level 2: a bit harder", note:"This story is fake.", p:[
+"A 29-year-old man was found in the basement of his cousin's house last weekend, eleven years after a family game of hide-and-seek began there. Jeroen de Wit was eighteen when he hid behind some old office equipment at his grandfather's birthday party. \"I heard my cousin count to fifty,\" he says. \"Then I heard nothing for a very long time.\"",
+"His relatives thought that Jeroen had gone home early. He often did that at parties. His mother did call him a few times, but Jeroen didn't answer. \"You don't answer your phone when you're hiding,\" he explains. \"That's how people lose.\" At night he quietly came upstairs to eat, wash and watch television. His cousin Lars noticed that the cheese disappeared quickly, but he thought it was the dog.",
+"Lars found him when he was looking for a bucket. \"I opened the door and there he was, with a beard,\" says Lars. \"I didn't know what to say. So I said: 'Found you.'\" Jeroen was suspicious at first, because he thought it was a trick. He is now living with his mother again. He says he had a good time and that he would like to play again at Christmas. This time, it is his turn to count."],
+q:[["Why did nobody look for Jeroen?",["They thought he had already gone home","They thought he was on holiday","They were angry with him"],"Alinea 2: 'thought that Jeroen had gone home early'."],
+["Why didn't Jeroen answer his phone?",["He was afraid that he would lose the game","His phone was broken","He didn't want to talk to his mother"],"Alinea 2: 'That's how people lose.'"],
+["What should have told Lars that somebody was in the house?",["There was less cheese than there should be","The dog was barking at the basement door","The television was on all day"],"Alinea 2: de kaas verdween, maar hij gaf de hond de schuld."],
+["How did Lars find Jeroen?",["By accident, because he needed a bucket","He heard a noise in the basement","His mother asked him to look there"],"Alinea 3: 'when he was looking for a bucket'."],
+["What becomes clear at the end of the story?",["Jeroen didn't think it was a bad experience","Jeroen never wants to play the game again","Lars has to hide next time, but he refuses"],"Alinea 3: 'he had a good time', en hij wil weer spelen."]]},
+{t:"Smart fridge tells family to stop it", lv:"Level 3: test level", note:"This news story is fake.", p:[
+"When Linda and Dennis Bakker from Almere bought a smart fridge last spring, they were hoping to throw away less food. The device can order milk, suggest recipes and predict when the eggs will go bad. For months it behaved perfectly. Three weeks ago, however, Dennis was craving chocolate pudding at half past ten in the evening when he discovered that the door wouldn't open. \"I assumed it was stuck, so I pulled harder,\" he said. \"Then the screen lit up. It said: 'Dennis. No.'\"",
+"What initially seemed to be a harmless joke soon got out of hand. The fridge began sending announcements to the family group chat, complete with photographs. When fifteen-year-old Sem finished the last yoghurt without adding it to the shopping list, all his relatives were informed within seconds, including his grandmother. \"She sent me a thumbs down,\" said Sem, who described the experience as humiliating. He has repeatedly threatened to move in with a friend. Meanwhile, the shopping list, which nobody had touched in years, has been filled in every single day.",
+"The manufacturer denies that there is anything wrong with the appliance. According to a spokesperson, it simply copies the voice it hears most often in the kitchen. Linda wasn't surprised. \"I've been saying these exact things since 2009,\" she said. \"Apparently, what I needed was a screen.\" A mechanic has offered to reset the fridge free of charge, but she has already cancelled the appointment twice. Dennis, on the other hand, is worried. The family also needs a new washing machine, and the same company makes those as well. \"One of them I can handle,\" he said. \"Two, I honestly don't know.\""],
+q:[["How did Dennis find out that the fridge had changed?",["He wanted something to eat late at night and couldn't get it","He was warned about it by a message in the group chat","He noticed that it had stopped ordering milk"],"Alinea 1: hij wilde om half elf pudding en de deur bleef dicht."],
+["There's a remarkable contradiction (= tegenstelling) in paragraph 2. What is this contradiction? The messages are embarrassing …",["but they do have a positive effect.","but Sem's grandmother enjoys them.","but Sem thinks they are funny as well."],"Alinea 2, laatste zin: het boodschappenlijstje wordt ineens elke dag ingevuld."],
+["'Apparently, what I needed was a screen.' (paragraph 3) What does Linda mean?",["Her family listens to a machine, but not to her","She would like to have a screen in the kitchen too","She keeps forgetting things when she doesn't write them down"],"Alinea 3: ze zegt al sinds 2009 precies hetzelfde als de koelkast."],
+["Why has Linda probably cancelled the appointment with the mechanic?",["She likes the way the fridge behaves now","She thinks that the repair is too expensive","She doesn't believe that he can solve the problem"],"Dit staat er niet letterlijk. De reparatie is gratis ('free of charge'), dus geld is het niet. De koelkast doet wat zij al jaren wil."],
+["What is Dennis not sure about?",["If he could live with a second machine like this","If the company will ever repair the fridge","If the family really needs a new washing machine"],"Alinea 3: 'One of them I can handle. Two, I honestly don't know.'"]]},
+{t:"Why clever people believe silly stories", lv:"Level 4: test level, and the longest text", note:"The Fact Desk doesn't exist, but the advice is real.", p:[
+"Most people are convinced that they would never fall for fake news. It's always somebody else: an uncle, a neighbour, that one classmate who believes everything. Unfortunately, being intelligent offers less protection than you might expect. Our brains like to save energy, so instead of checking every single fact, we often rely on a feeling. Does this sound familiar? Would I like it to be true? At the Fact Desk I have met very few fools, but a great many people who were in a hurry.",
+"Repetition is one of the oldest tricks there is. A claim that you have come across several times begins to feel reliable, even if nobody has ever given you any evidence for it. Strong emotions have a similar effect. A headline that makes you furious or delighted makes you want to respond at once, and that is precisely when you are least critical. The people who invent these stories are well aware of this and take advantage of it. ___(3)___ not everybody who shares a false story is trying to mislead you. Plenty of people pass it on because they are worried and want to warn their friends.",
+"Luckily, you don't have to be a detective to protect yourself. Wait a minute before you share anything. Find out who is behind the story and whether other reliable sources mention it too. Read the whole article, since a headline regularly promises more than the text can deliver. If there is a picture, use a search engine to look up where it has appeared before: a 'new' photo may turn out to be years old. And what if you discover that you have shared something false yourself? Say so. It may be embarrassing, but the people who heard it from you are also the people who will listen when you correct it.",
+"Noor Hendriks works at the Fact Desk of the Zandwijk library. Have you seen something that you don't trust? Send her a screenshot on WhatsApp, or drop in on Wednesday afternoon between two and five. You don't need to make an appointment."],
+q:[["What becomes clear about fake news from this article?",["Anybody can be fooled by it, however clever they are.","It is mainly shared by people who want to cause trouble.","It can only be recognised by people who are trained to do so.","It has become a bigger problem than it was in the past."],"Dit is de hoofdgedachte. Alinea 1: 'being intelligent offers less protection than you might expect'."],
+{wn:"Geef van elke bewering aan of deze wel of niet wordt genoemd in alinea 2 en/of 3.",s:[["Als je iets vaker hoort, ga je het eerder geloven.",1],["Jongeren delen vaker nepnieuws dan ouderen.",0],["De kop boven een artikel belooft soms meer dan er in het artikel staat.",1],["Je kunt nepnieuws het beste melden bij de website waar het op staat.",0]],why:"1: 'Repetition …' (alinea 2). 3: 'a headline regularly promises more …' (alinea 3). Over 2 en 4 zegt de tekst niets, ook al klinken ze logisch."},
+["Which linking word fits the gap (3) best?",["However,","For example,","Because of this,","In the first place,"],"Het is een tegenstelling: de makers doen het expres, maar de mensen die het delen vaak niet."],
+["Why do many people share false stories, according to paragraph 2?",["They want to protect the people they know.","They want to be the first to tell the news.","They want to make other people angry.","They want to find out if the story is true."],"Alinea 2, laatste zin: 'they are worried and want to warn their friends'."],
+{open:"Op welke twee manieren kun je Noor Hendriks om hulp vragen? (alinea 4) Geef antwoord in het Nederlands.",keys:[/app/i,/lang|bezoek|biblio|binnen|inloop|naartoe|naar haar|spreekuur|woensdag/i],show:"een screenshot sturen via WhatsApp, en langskomen op woensdagmiddag",why:"'Drop in' betekent: langskomen zonder afspraak."}]}
+];
+
+// Only used in the practice test: [news stories, articles]
+const TREAD = [[READ[2],{t:"Ghost complains about noisy ghost hunters", lv:"Test level", note:"This news story is fake.", p:[
+"For years, guests have been paying extra to spend the night in room 13 of Hotel Zonneduin in Zandwijk, because it is said to be haunted. Every weekend, teams of ghost hunters arrive with cameras, microphones and large amounts of coffee, hoping to record something unusual. Last Saturday they finally succeeded. Around three in the morning, an envelope fell out of the wardrobe. \"We were absolutely thrilled,\" said team leader Patrick Smeets. \"Then we opened it. It was a complaint.\"",
+"In the letter, which is written in elegant, old-fashioned handwriting, the ghost explains that she has occupied the room since 1874 and has never bothered anyone. The hunters, on the other hand, knock on her walls, shine torches in her face and repeatedly beg her to make a sound. \"I have been keeping quiet on purpose,\" she writes. \"I was hoping that you would take the hint.\" She also demands that somebody finally does something about the curtains. Smeets, who has been searching for evidence of ghosts for over twenty years, is deeply disappointed. \"We have proved that they exist,\" he said, \"and she can't stand us.\"",
+"Hotel manager Ingrid Vos is taking the complaint seriously. Ghost hunters are no longer welcome, and the new curtains were delivered on Tuesday. She has had to lower the price of the room, but the first review by an ordinary guest is promising. \"Extremely quiet,\" it says. \"I slept like a baby, and in the morning somebody had folded my clothes.\" Will room 13 become more expensive again? Vos can't say yet. \"I'd have to discuss that with her first,\" she explains, \"and she hasn't replied to my last letter.\""],
+q:[["How did the ghost hunters find out that there really was a ghost?",["She wrote to them because they were disturbing her","She could be heard on one of their microphones","She walked past their cameras in the middle of the night"],"Alinea 1: er viel een envelop uit de kast, en het was een klacht."],
+["'I was hoping that you would take the hint.' (paragraph 2) What did the ghost hope?",["That the hunters would understand that they should go away","That the hunters would finally find their evidence","That the hunters would write a letter back to her"],"Alinea 2: ze was expres stil. 'Take the hint' betekent: de hint begrijpen."],
+["There's a remarkable contradiction (= tegenstelling) at the end of paragraph 2. What is this contradiction? Patrick Smeets finally has his evidence …",["but the ghost wants nothing to do with him.","but nobody believes that it is real.","but he has stopped believing in ghosts."],"Alinea 2, laatste zin: '… and she can't stand us'."],
+["What can you conclude from the review in paragraph 3?",["The ghost has probably been kind to this guest","The guest was probably a ghost hunter himself","The guest probably didn't sleep very much"],"Dit staat er niet letterlijk. Iemand heeft 's nachts de kleren opgevouwen, en de gast weet niet wie."],
+["What is Ingrid Vos not sure about?",["If she can ask more money for the room again","If there is really a ghost in the room","If the ghost likes the new curtains"],"Alinea 3: 'Will room 13 become more expensive again? Vos can't say yet.'"]]}],
+[READ[3],{t:"Stop reading your word list", lv:"Test level", note:"The homework club doesn't exist, but the advice is real.", p:[
+"It's the evening before the test. You read your word list five times, you colour the difficult words yellow, and by ten o'clock everything looks familiar. The next morning, half of it has disappeared. Many students conclude that they simply have a bad memory. Usually, however, there is nothing wrong with their memory, only with their method. I have been helping students with their homework for fifteen years, and I'm convinced that nearly everybody can learn a word list. They just have to stop reading it.",
+"The problem with reading a list over and over again is that it feels so effective. You recognise the words, so you assume that you know them. ___(3)___ recognising a word is a lot easier than coming up with it yourself, and that is exactly what you have to do in a test. It's better to cover one side of the list and force yourself to find the answer. This is less pleasant, because you will discover how much you have forgotten. Don't let that discourage you. It is precisely the effort of searching your memory that makes a word stay there.",
+"Timing matters as well. Ten minutes a day for six days will get you further than a whole hour on the last evening, even though it takes you exactly the same amount of time. Begin with the words that you got wrong the day before, and practise them in both directions. If a word refuses to stay in your head, use it in a sentence of your own, preferably a strange one. And once you have finished, put the list away and go to bed at a reasonable hour. A tired brain has trouble finding even the words that it knows.",
+"Samira Haddad runs the homework club in Zandwijk. Would you like to join? Fill in the form on the website of the club, or give her a ring on weekdays after four o'clock. Please don't send her an email, because she gets far too many of them already."],
+q:[["What becomes clear about learning words from this article?",["Testing yourself works better than reading the list.","Some students will never be able to learn a long list.","It takes a lot more time than most students expect.","The best moment to do it is the evening before the test."],"Dit is de hoofdgedachte. Alinea 1: 'stop reading it'. Alinea 2: 'cover one side of the list'."],
+{wn:"Geef van elke bewering aan of deze wel of niet wordt genoemd in alinea 2 en/of 3.",s:[["Het helpt om moeilijke woorden hardop te zeggen.",0],["Je kunt beter elke dag kort leren dan één keer lang.",1],["Samen met een klasgenoot leren werkt beter dan alleen.",0],["Een zelfbedachte zin kan je helpen om een woord te onthouden.",1]],why:"2: 'Ten minutes a day …' en 4: 'a sentence of your own' (alinea 3). Over 1 en 3 zegt de tekst niets, ook al klinken ze logisch."},
+["Which linking word fits the gap (3) best?",["However,","For example,","As a result,","In the second place,"],"Het is een tegenstelling: je dénkt dat je de woorden kent, maar herkennen is makkelijker dan zelf bedenken."],
+["Why do students think that reading the list works, according to paragraph 2?",["They confuse recognising a word with knowing it.","They have always been told to do it that way.","They get good marks when they learn like that.","They don't know that there is another method."],"Alinea 2: 'You recognise the words, so you assume that you know them.'"],
+{open:"Op welke twee manieren kun je je aanmelden bij Samira Haddad? (alinea 4) Geef antwoord in het Nederlands.",keys:[/site|formulier|online|internet/i,/\bbel|gebeld|opbel|telefo/i],show:"het formulier op de website invullen, en haar bellen na vier uur",why:"'Give her a ring' betekent: haar bellen. Mailen mag juist niet."}]}]];
+
+</script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const W=[];for(const set in SETS)for(const l of SETS[set].trim().split('\n')){const[en,nl,s]=l.split('|');W.push({set,en,nl:nl.split('/'),s})}
+const irr=IRR.split('|').map(x=>x.split(' ').map(y=>y.replace(/_/g,' ')));
+const KEY='eye-of-the-storm-1';let S={w:{},d:{},r:['','',''],c:[]};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.w)S={...S,...o}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘`]/g,"'").replace(/[.,!?;:"]/g,' ').replace(/\s+/g,' ').trim();
+const clean=s=>norm(s).replace(/^(to|the|a|an|de|het|een) (?=.)/,'');
+const same=(a,list)=>list.some(x=>norm(a)===norm(x)||clean(a)===clean(x));
+const dist=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+const close=(a,list)=>list.some(x=>x.length>4&&dist(clean(a),clean(x))===1);
+const words=t=>(t.trim().match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]).length;
+// progress
+const ws=(w,d)=>(S.w[w.en]||[0,0])[d];
+const wp=d=>W.reduce((n,w)=>n+ws(w,d),0)/(3*W.length);
+const dp=(k,n)=>Object.keys(S.d).filter(x=>x.startsWith(k)&&S.d[x]).length/n;
+const PARTS=[
+['words-en','English to Dutch',()=>'All '+W.length+' words. You see the English word.',()=>wp(0)],
+['words-nl','Dutch to English',()=>'The same words, the other way round. Spelling counts.',()=>wp(1)],
+['past','Past simple or past continuous',()=>'Did it happen, or was it happening?',()=>dp('p:',PAST.length+irr.length)],
+['linking','Linking words',()=>'Because, although, such as, and how to use them.',()=>dp('l:',LINK.length+OWN.length)],
+['reading','Reading: fake news',()=>'Four texts, from easy to test level.',()=>dp('rd:',READ.length*5)],
+['book','Eye of the Storm',()=>'What happens, who is who, and in what order.',()=>dp('b:',BOOK.length+WHO.length+ORDER.length)],
+['review','Your book review',()=>'Write it here, step by step.',()=>S.r.filter(t=>words(t)>=25).length/3]];
+function home(){
+ const ps=PARTS.map(p=>p[3]()),tot=ps.reduce((a,b)=>a+b,0)/PARTS.length;
+ $('#tasks').innerHTML=PARTS.map((p,i)=>`<button data-to="${p[0]}"><span><b>${p[1]}</b><small>${p[2]()}</small></span><span class="bar"><i style="width:${ps[i]*100}%"></i></span><output>${Math.floor(ps[i]*100)}%</output></button>`).join('');
+ const col=['#4aa5a0','#5fb7b1','#7cc7c0','#99d6cf','#b5e3dd','#d0efea','#eafaf6'];
+ $('#rings').innerHTML=ps.map((p,i)=>{const R=186-i*21.5,A=(1-p)*8,k=7+i;let d='';for(let a=0;a<=360;a+=2){const t=a*Math.PI/180,r=R+A*(Math.sin(k*t+i)+.5*Math.sin(2.7*k*t)*Math.sin(t/2));d+=(a?'L':'M')+(200+r*Math.cos(t)).toFixed(1)+' '+(200+r*Math.sin(t)).toFixed(1)}return`<path d="${d}Z" fill="none" stroke="${p>=.995?'#ffd426':col[i]}" stroke-width="${p>=.995?7:11-i*.6}" stroke-linejoin="round"/>`}).join('');
+ $('#pct').textContent=Math.floor(tot*100)+'%';
+ const lo=ps.indexOf(Math.min(...ps));
+ $('#next').textContent=tot>=.995?"You're in the eye of the storm. Go and do a practice test!":tot===0?'Start anywhere you like.':'The wildest part right now: '+PARTS[lo][1]+'.';
+}
+// quiz: items {q,hint,type,opts,ans,show,why,done(ok),key}
+const work=$('#work');
+function quiz(title,items,back){
+ let i=0,good=0,list=items.slice();const first=items.length;
+ if(!first){work.innerHTML=`<h2>${title}</h2><p>There's nothing left in this group. Well done!</p><div><button class="go" id="bk">Choose something else</button></div>`;$('#bk').onclick=back;return}
+ const step=()=>{
+  if(i>=list.length){work.innerHTML=`<div class="q"><h2>${good} of ${first} right the first time</h2><p>${good===first?'Perfect. Not a breath of wind.':good>=first*.7?'That was strong. The ones you missed came back, and they will come back again.':'This is what practice is for. Do another round: the ones you missed will be in it.'}</p><div class="row"><button class="go" id="ag">Another round</button><button id="bk">Choose something else</button></div></div>`;$('#ag').onclick=()=>back(true);$('#bk').onclick=()=>back();$('#ag').focus();return}
+  const it=list[i],o=it.type==='mc'?shuf(it.opts):null;
+  work.innerHTML=`<div class="q"><div class="meter"><span>${title}</span><span class="bar"><i style="width:${i/list.length*100}%"></i></span><span>${i+1} / ${list.length}</span></div>${it.again?'<p class="hint">Once more:</p>':''}<div class="big">${it.q}</div>${it.hint?`<p class="hint">${it.hint}</p>`:''}${o?`<div class="opts">${o.map(x=>`<button>${esc(x)}</button>`).join('')}</div>`:`<form class="row"><input type="text" id="typed" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1 1 220px"><button class="go">Check</button></form><div><button id="idk">I don't know</button></div>`}<div aria-live="polite" id="fb"></div></div>`;
+  const end=(ok,msg)=>{
+   if(!it.again){if(ok)good++;it.done&&it.done(ok)}
+   if(!ok&&!it.again)list.push({...it,again:1});
+   $('#fb').innerHTML=`<div class="fb ${ok?'r':'w'}"><b>${ok?'Right!':msg||'Not yet.'}</b> ${ok&&(it.type==='mc'||$('#typed')&&norm($('#typed').value)===norm(it.show))?'':`<span>The answer is <strong>${esc(it.show)}</strong>.</span>`}${it.why?`<p>${it.why}</p>`:''}</div><div style="margin-top:14px"><button class="go" id="nx">Next</button></div>`;
+   $('#idk')&&($('#idk').hidden=true);$('#nx').onclick=()=>{i++;step()};$('#nx').focus()};
+  if(o)$$('.opts button').forEach(b=>b.onclick=()=>{const ok=it.ans.includes(b.textContent);$$('.opts button').forEach(x=>{x.disabled=true;if(it.ans.includes(x.textContent))x.className='r'});if(!ok)b.className='w';end(ok)});
+  else{const inp=$('#typed');inp.focus();let over=false;const fin=(ok,m)=>{over=true;inp.disabled=true;$('form button',work).hidden=true;end(ok,m)};
+   $('form',work).onsubmit=e=>{e.preventDefault();if(over||!inp.value.trim())return;const v=inp.value;same(v,it.ans)?fin(true):close(v,it.ans)?fin(false,'So close! Check the spelling.'):fin(false)};
+   $('#idk').onclick=()=>fin(false,"That's OK.")}
+ };step()}
+const gapIt=(s,x)=>esc(s).replace(/\{([^}]*)\}/,`<u>${x}</u>`);
+// words
+let wsSet='Lesson 1',wsMode='choose';
+function pool(d){return wsSet==='All words'?W:wsSet==='My difficult words'?W.filter(w=>S.w[w.en]&&S.w[w.en][d]<2):W.filter(w=>w.set===wsSet)}
+function wordsView(d){
+ const sets=[...Object.keys(SETS),'All words','My difficult words'],modes=d?[['choose','Choose'],['type','Type it'],['gap','In a sentence'],['list','See the list']]:[['choose','Choose'],['type','Type it'],['list','See the list']];
+ if(!modes.some(m=>m[0]===wsMode))wsMode='choose';
+ const draw=()=>{const P=pool(d),kn=P.filter(w=>ws(w,d)>=3).length;
+ work.innerHTML=`<h2>${d?'Dutch to English':'English to Dutch'}</h2><div class="row" id="sets">${sets.map(s=>`<button aria-pressed="${s===wsSet}">${s}</button>`).join('')}</div><h3>How do you want to practise?</h3><div class="row" id="modes">${modes.map(m=>`<button data-m="${m[0]}" aria-pressed="${m[0]===wsMode}">${m[1]}</button>`).join('')}</div><p class="hint">${P.length?`You know ${kn} of these ${P.length} words. Typing a word right counts double.`:'No difficult words yet. Words you get wrong will wait for you here.'}</p><div id="wl"></div>`;
+ $$('#sets button').forEach(b=>b.onclick=()=>{wsSet=b.textContent;draw()});$$('#modes button').forEach(b=>b.onclick=()=>{wsMode=b.dataset.m;draw()});
+ if(wsMode==='list'){$('#wl').innerHTML=`<table><thead><tr><th>${d?'Dutch':'English'}</th><th>${d?'English':'Dutch'}</th></tr></thead><tbody>${P.map(w=>`<tr><td>${esc(d?w.nl[0]:w.en)}</td><td><button data-a="${esc(d?w.en:w.nl.join(' / '))}">Show</button></td></tr>`).join('')}</tbody></table>`;$$('#wl td button').forEach(b=>b.onclick=()=>{b.replaceWith(b.dataset.a)})}
+ else{$('#wl').innerHTML=`<button class="go" id="st">Start: ${Math.min(10,P.length)} words</button>`;$('#st').disabled=!P.length;$('#st').onclick=go}};
+ const go=()=>{const P=shuf(pool(d)).sort((a,b)=>ws(a,d)-ws(b,d)).slice(0,10);
+ quiz(wsSet,shuf(P).map(w=>{
+  const ans=d?W.filter(x=>x.nl.some(n=>w.nl.includes(n))).map(x=>x.en):[...w.nl,w.nl.join(' / ')];
+  const rest=shuf(W.filter(x=>x.en!=='suicide'&&x!==w&&!x.nl.some(n=>w.nl.includes(n))&&(x.set==='Linking words')===(w.set==='Linking words'))).slice(0,3);
+  const done=ok=>{const a=S.w[w.en]||[0,0];a[d]=ok?Math.min(3,a[d]+(wsMode==='choose'?1:2)):Math.max(0,a[d]-1);S.w[w.en]=a;save()};
+  const show=d?w.en:w.nl.join(' / '),why=gapIt(w.s,w.s.match(/\{(.*?)\}/)[1]);
+  if(wsMode==='gap')return{q:gapIt(w.s,'('+esc(w.nl[0])+')'),hint:'Write the English word.',type:'type',ans,show,done};
+  if(wsMode==='type')return{q:esc(d?w.nl[0]:w.en),hint:d?'Write it in English.':'Write it in Dutch.',type:'type',ans,show,why,done};
+  return{q:esc(d?w.nl[0]:w.en),type:'mc',opts:[d?w.en:w.nl[0],...rest.map(x=>d?x.en:x.nl[0])],ans:[d?w.en:w.nl[0]],show,why,done}}),a=>a?go():draw())};
+ draw()}
+// past
+const parse=s=>{const m=s.match(/\{([^|]*)\|([^|]*)\|(.)\}/);return{a:m[1].split('/'),v:m[2],t:m[3],q:x=>esc(s).replace(/\{[^}]*\}/,x)}};
+const whyT=(t)=>t==='C'?'<strong>Past continuous:</strong> was or were + -ing. Het was al een tijdje bezig.':'<strong>Past simple:</strong> het gebeurde op één moment, en toen was het klaar.';
+const mark=(k)=>ok=>{if(ok)S.d[k]=1;else delete S.d[k];save()};
+const pick=(arr,k,n=10)=>shuf(arr.map((x,i)=>[x,k+i])).sort((a,b)=>(S.d[a[1]]?1:0)-(S.d[b[1]]?1:0)).slice(0,n);
+function pastView(){
+ work.innerHTML=`<h2>Past simple or past continuous</h2><details open><summary>De regel, kort</summary><ul><li><strong>Past simple</strong> (worked, went): één moment, klaar.</li><li><strong>Past continuous</strong> (was working, were going): het was een tijdje bezig.</li><li>Samen in één zin: de lange actie is <em>was/were + -ing</em>, de korte komt ertussen. <em>I was doing my homework when the lights went out.</em></li><li>Na <em>while</em> komt bijna altijd de past continuous. Na <em>when</em> vaak de past simple.</li></ul></details><div class="row"><button class="go" id="a">Sentences</button><button id="b">Irregular verbs</button><button id="c">A news story</button></div>`;
+ const A=()=>quiz('Past tenses',pick(PAST,'p:s').map(([s,k])=>{const p=parse(s);return{q:p.q(`<u>(${esc(p.v)})</u>`),hint:'Write the verb in the right form.',type:'type',ans:p.a,show:p.a[0],why:whyT(p.t),done:mark(k)}}),a=>a?A():pastView());
+ const B=()=>quiz('Irregular verbs',pick(irr,'p:i').map(([v,k])=>({q:esc(v[0]),hint:'What is the past simple?',type:'type',ans:[...v[1].split('/'),v[1]],show:v[1],done:mark(k)})),a=>a?B():pastView());
+ $('#a').onclick=A;$('#b').onclick=B;$('#c').onclick=()=>storyView(Math.random()*STORIES.length|0)}
+const storyHTML=(st,pre)=>{let n=0;return esc(st.p).replace(/\{([^|]*)\|([^|]*)\|(.)\}/g,(m,a,v)=>`<input type="text" id="${pre}${n++}" aria-label="Gap ${n}" autocomplete="off" autocapitalize="off" spellcheck="false"> (${v})`)};
+const storyAns=st=>[...st.p.matchAll(/\{([^|]*)\|([^|]*)\|(.)\}/g)].map(m=>({a:m[1].split('/'),t:m[3]}));
+function storyView(n){const st=STORIES[n],A=storyAns(st);
+ work.innerHTML=`<div class="q"><h2>${st.t}</h2><p class="hint">This news is completely fake. Fill in the verbs: past simple or past continuous?</p><p class="story">${storyHTML(st,'s')}</p><div class="row"><button class="go" id="ck">Check</button><button id="ot">Another story</button><button id="bk">Back to past tenses</button></div><div id="fb" aria-live="polite"></div></div>`;
+ $('#ck').onclick=()=>{let g=0;const l=A.map((x,i)=>{const e=$('#s'+i),ok=same(e.value,x.a);e.className=ok?'r':'w';if(ok)g++;return ok?'':`<li>${i+1}. <strong>${esc(x.a[0])}</strong>. ${whyT(x.t)}</li>`}).join('');$('#fb').innerHTML=`<div class="fb ${g===A.length?'r':'w'}"><b>${g} of ${A.length} right.</b>${l?`<ul style="padding-left:18px">${l}</ul>`:''}</div>`};
+ $('#ot').onclick=()=>storyView((n+1)%STORIES.length);$('#bk').onclick=pastView}
+// linking
+const linkItem=([l,k])=>({q:esc(l[0]).replace('___','<u>&nbsp;&nbsp;?&nbsp;&nbsp;</u>'),type:'mc',opts:l.slice(1,5),ans:[l[1]],show:l[1],why:`<strong>${esc(l[1])}</strong> = ${esc(l[5])}`,done:mark(k)});
+function linkView(){
+ work.innerHTML=`<h2>Linking words</h2><div class="row"><button class="go" id="a">Choose the right one</button><button id="b">Write your own sentences</button></div><p class="hint">In the test you also write five sentences yourself, each with at least seven words.</p>`;
+ const A=()=>quiz('Linking words',pick(LINK,'l:c').map(linkItem),a=>a?A():linkView());$('#a').onclick=A;$('#b').onclick=ownView}
+function ownView(){let P=pick(OWN,'l:o',5),i=0;
+ const step=()=>{if(i>=P.length){work.innerHTML=`<h2>Five sentences written</h2><div class="row"><button class="go" id="ag">Five more</button><button id="bk">Back to linking words</button></div>`;$('#ag').onclick=ownView;$('#bk').onclick=linkView;return}
+ const[[w,ex],k]=P[i];work.innerHTML=`<div class="q"><div class="meter"><span>Your own sentences</span><span>${i+1} / ${P.length}</span></div><p class="big">Write a sentence with <u>${w}</u></p><label for="own" class="hint">At least seven words. Make it about your own life if you like.</label><textarea id="own" rows="3" spellcheck="false"></textarea><p class="count" id="n">0 words</p><div class="row"><button class="go" id="ck">Check</button><button id="sk">Skip</button></div><div id="fb" aria-live="polite"></div></div>`;
+ const t=$('#own');t.focus();t.oninput=()=>$('#n').textContent=words(t.value)+(words(t.value)===1?' word':' words');$('#sk').onclick=()=>{i++;step()};
+ $('#ck').onclick=()=>{const v=t.value.trim(),c=[[words(v)>=7,'At least seven words'],[(' '+norm(v)+' ').includes(' '+w+' '),`You used "${w}"`],[/^[\p{Lu}"'“‘]/u.test(v),'It starts with a capital letter'],[/[.!?]["'”’]?$/.test(v),'It ends with a full stop, a question mark or an exclamation mark'],[!/(^|[^\p{L}])i([^\p{L}]|$)/u.test(v),'"I" is always a capital letter']],ok=c.every(x=>x[0]);
+ $('#fb').innerHTML=`<div class="fb ${ok?'r':'w'}"><b>${ok?'That all looks good.':'Nearly. Look at this:'}</b><ul style="padding-left:20px">${c.filter(x=>ok||!x[0]).map(x=>`<li>${x[0]?'Yes: ':'Not yet: '}${esc(x[1])}</li>`).join('')}</ul>${ok?`<p>This page can't check your grammar, so read your sentence out loud once. Is the word order right?</p><p>An example: <em>${esc(ex)}</em></p>`:''}</div>${ok?'<div style="margin-top:14px"><button class="go" id="nx">Next</button></div>':''}`;
+ if(ok){mark(k)(true);$('#nx').onclick=()=>{i++;step()};$('#nx').focus()}}};step()}
+// reading
+const rText=(x,g)=>`<article class="gap" style="gap:12px;background:var(--soft);padding:20px;border-radius:16px"><h3 style="font-size:25px">${esc(x.t)}</h3><p class="hint">${x.lv}. ${x.note}</p>${x.p.map((p,i)=>`<p><b>${i+1}</b>&ensp;${esc(p).replace(/___\((\d)\)___/,(m,n)=>`<u>(${g?g+ +n-1:n})</u>`)}</p>`).join('')}</article>`;
+const radio=(id,o)=>shuf(o).map(x=>`<label class="o"><input type="radio" name="${id}" value="${esc(x)}">${esc(x)}</label>`).join('');
+const chosen=id=>($(`input[name="${id}"]:checked`)||{}).value||'';
+// three kinds of question: [question,[right,...wrong],why], {wn} yes/no statements, {open} two short Dutch answers
+const rQ=(q,id,n,g)=>`<div class="tq" id="q-${id}"><p><b>${n}. ${esc(q.wn?q.wn+' (2 punten)':q.open||q[0]).replace(/gap \((\d)\)/,(m,d)=>`gap (${g+ +d})`)}</b></p>${q.wn?q.s.map((x,k)=>`<div role="radiogroup" aria-label="${esc(x[0])}"><p>${k+1}&ensp;${esc(x[0])}</p><div class="row" style="gap:24px">${['wel','niet'].map(v=>`<label class="o"><input type="radio" name="${id}-${k}" value="${v}">${v}</label>`).join('')}</div></div>`).join(''):q.open?[1,2].map(k=>`<input type="text" id="${id}-${k}" aria-label="Manier ${k}" placeholder="${k}" autocomplete="off" spellcheck="false">`).join(''):`<div>${radio(id,q[1])}</div>`}</div>`;
+const rA=(q,id)=>q.wn?q.s.map((x,k)=>chosen(id+'-'+k)):q.open?[1,2].map(k=>$(`#${id}-${k}`).value.trim()):[chosen(id)];
+const rOK=(q,id)=>{const a=rA(q,id);return q.wn?q.s.every((x,k)=>a[k]===(x[1]?'wel':'niet')):q.open?a.every(Boolean)&&q.keys.every(k=>k.test(a.join(' | '))):a[0]===q[1][0]};
+const rMax=q=>q.wn?2:1;
+const rPts=(q,id)=>{if(!q.wn)return rOK(q,id)?1:0;const a=rA(q,id),n=q.s.filter((x,k)=>a[k]===(x[1]?'wel':'niet')).length;return n===4?2:n===3?1:0};
+const rMsg=(q,id)=>{const p=rPts(q,id);return rOK(q,id)?(q.wn?'Right! 2 points.':'Right!'):q.wn?(p?'Three of the four: 1 point.':'Not yet. You need three right for 1 point.'):'Not yet.'};
+const rShow=q=>q.wn?q.s.map((x,k)=>(k+1)+' '+(x[1]?'wel':'niet')).join(', '):q.open?q.show:q[1][0];
+const rWhy=q=>q.wn||q.open?q.why:q[2];
+const rLock=id=>$$(`#q-${id} input`).forEach(e=>e.disabled=true);
+function readView(){
+ work.innerHTML=`<h2>Reading: fake news</h2><p>Read the questions first, then the text. The answer is always in the text, never in your own head.</p><p>The texts get harder. Start with level 1. Levels 3 and 4 are as hard as the real test, with the same kinds of questions.</p><div class="opts" style="max-width:720px">${READ.map((x,i)=>{const n=[0,1,2,3,4].filter(j=>S.d['rd:'+i+'-'+j]).length;return`<button data-r="${i}"><span class="hint">${x.lv}</span><br><b>${esc(x.t)}</b><br><span class="hint">${n===5?'All five right':n?n+' of 5 right':'Not done yet'}</span></button>`}).join('')}</div>`;
+ $$('[data-r]',work).forEach(b=>b.onclick=()=>{readOne(+b.dataset.r);scrollTo(0,0)})}
+function readOne(n){const x=READ[n];
+ work.innerHTML=`<div class="q">${rText(x)}${x.q.map((q,i)=>rQ(q,'v'+i,i+1,0)).join('')}<p id="un" aria-live="polite"></p><div class="row"><button class="go" id="ck">Check</button><button id="nt">Next text</button><button id="bk">All texts</button></div></div>`;
+ $('#ck').onclick=()=>{if(x.q.some((q,i)=>!rA(q,'v'+i).every(Boolean))){$('#un').textContent='Answer all five questions first.';return}let g=0;
+  x.q.forEach((q,i)=>{const ok=rOK(q,'v'+i);g+=rPts(q,'v'+i);mark('rd:'+n+'-'+i)(ok);rLock('v'+i);$('#q-v'+i).insertAdjacentHTML('beforeend',`<div class="fb ${ok?'r':'w'}"><b>${rMsg(q,'v'+i)}</b> ${ok?'':`The answer is <strong>${esc(rShow(q))}</strong>${/[.,]$/.test(rShow(q))?'':'.'}`}<p>${esc(rWhy(q))}</p></div>`)});
+  $('#ck').hidden=true;$('#un').innerHTML=`<b>${g} of ${x.q.reduce((a,q)=>a+rMax(q),0)} points.</b>`};
+ $('#nt').onclick=()=>{readOne((n+1)%READ.length);scrollTo(0,0)};$('#bk').onclick=()=>{readView();scrollTo(0,0)}}
+// book
+const bookItem=([b,k])=>({q:esc(b[0]),type:'mc',opts:b[1],ans:[b[1][0]],show:b[1][0],why:esc(b[3])+` <span class="hint">You can read it again in chapter ${b[2]}.</span>`,done:mark(k)});
+function bookView(){
+ work.innerHTML=`<h2>Eye of the Storm</h2><p>Read the book first. These questions help you remember it, but they don't tell you the whole story.</p><div class="row"><button class="go" id="a">What happens?</button><button id="b">Who is it?</button><button id="c">Put it in order</button></div><details><summary>Only practise one chapter</summary><div class="row" style="margin-top:12px">${[1,2,3,4,5,6,7,8].map(n=>`<button data-c="${n}">Chapter ${n}</button>`).join('')}</div></details>`;
+ const A=()=>quiz('The story',pick(BOOK,'b:q').map(bookItem),a=>a?A():bookView());
+ const B=()=>quiz('Who is it?',pick(WHO,'b:w',8).map(([w,k])=>({q:'“'+esc(w[0])+'”',hint:'Who could say this?',type:'mc',opts:[w[1],...shuf(PEOPLE.filter(p=>p!==w[1])).slice(0,3)],ans:[w[1]],show:w[1],why:`<span class="hint">You can read it again in chapter ${w[2]}.</span>`,done:mark(k)})),a=>a?B():bookView());
+ $('#a').onclick=A;$('#b').onclick=B;$('#c').onclick=()=>orderView();
+ $$('[data-c]',work).forEach(b=>b.onclick=()=>{const C=()=>quiz('Chapter '+b.dataset.c,shuf(BOOK.map((x,i)=>[x,'b:q'+i]).filter(x=>x[0][2]==b.dataset.c)).map(bookItem),a=>a?C():bookView());C()})}
+function orderView(){const[[o,k]]=pick(ORDER,'b:o',1);let left=shuf(o),got=[];
+ const draw=m=>{work.innerHTML=`<div class="q"><h2>What happened first?</h2><p class="hint">Tap the events in the right order.</p>${got.length?`<ol style="margin:0;padding-left:26px">${got.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}<div class="opts">${left.map(x=>`<button>${esc(x)}</button>`).join('')}</div><div id="fb" aria-live="polite">${m||''}</div><div class="row">${got.length?'<button id="un">Undo</button>':''}<button id="bk">Back to the book</button></div></div>`;
+ $$('.opts button').forEach(b=>b.onclick=()=>{left=left.filter(x=>x!==b.textContent);got.push(b.textContent);left.length?draw():fin()});$('#un')&&($('#un').onclick=()=>{left.push(got.pop());draw()});$('#bk').onclick=bookView};
+ const fin=()=>{const ok=got.join()===o.join();mark(k)(ok);draw(`<div class="fb ${ok?'r':'w'}"><b>${ok?'Right!':'Not yet. This is the order:'}</b>${ok?'':`<ol style="padding-left:22px">${o.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`}</div><div style="margin-top:14px"><button class="go" id="nx">Another one</button></div>`);$('#un').hidden=true;$('#nx').onclick=orderView};draw()}
+// review
+const RV=[['Your favourite scene','What happens in it? Why is it your favourite?',['My favourite scene is the one where …','While Max was …, Ikemi …','I like this scene because …','It was exciting / sad / funny when …']],
+['Your favourite character','What is he or she like? Why do you like this person?',['My favourite character is …','He / She is brave, because …','In the story, he / she …','I also like him / her because …']],
+['Your opinion of the book','Did you like it or not? Give at least two reasons.',['I liked / didn\u2019t like this book, because …','In the first place, …','In the second place, …','Although …, I think …','I would / wouldn\u2019t recommend it to …']]];
+const CK=['Every part has at least 25 words, and I wrote the number down.','I answered the question: what, and also why.','I used some words from the word list.','I checked my verbs. The story happened in the past: went, was flying.','The word order is right: who, does, what, where, when.','Capital letters, full stops and spelling are right.'];
+function reviewView(){
+ work.innerHTML=`<h2>Your book review</h2><p>In the test you write three parts of at least 25 words each. Practise here. It saves itself on this device.</p>${RV.map((r,i)=>`<div class="gap" style="gap:10px;max-width:720px"><h3>${i+1}. ${r[0]}</h3><label for="rv${i}">${r[1]}</label><details><summary>Help me start</summary><ul style="padding-left:20px">${r[2].map(x=>`<li>${x}</li>`).join('')}</ul></details><textarea id="rv${i}" rows="6"></textarea><p class="count" id="rc${i}"></p></div>`).join('')}<div class="gap" style="gap:4px;max-width:720px"><h3>Check it like a teacher</h3><p class="hint">In the test, each of these is worth 4 points.</p>${CK.map((c,i)=>`<label class="o"><input type="checkbox" id="ck${i}">${c}</label>`).join('')}</div><div class="row"><button class="go" id="cp">Copy my review</button><span id="cm" aria-live="polite"></span></div>`;
+ RV.forEach((r,i)=>{const t=$('#rv'+i),c=()=>{const n=words(t.value);$('#rc'+i).textContent=n+(n===1?' word. ':' words. ')+(n>=25?'Enough!':n?`${25-n} more to go.`:'')};t.value=S.r[i]||'';c();t.oninput=()=>{S.r[i]=t.value;save();c()}});
+ CK.forEach((x,i)=>{const b=$('#ck'+i);b.checked=!!S.c[i];b.onchange=()=>{S.c[i]=b.checked;save()}});
+ $('#cp').onclick=async()=>{const t=RV.map((r,i)=>`${i+1}. ${r[0]}\n${S.r[i]}\n(${words(S.r[i])} words)`).join('\n\n');try{await navigator.clipboard.writeText(t);$('#cm').textContent='Copied. You can paste it anywhere.'}catch(e){$('#cm').textContent='Copying didn\u2019t work here. Select the text and copy it yourself.'}}}
+// test
+function testView(){
+ const V=W.filter(w=>w.set!=='Linking words'&&w.en!=='suicide'),p=shuf(V),bank=p.slice(0,12),gaps=bank.slice(0,10),tr=p.slice(12,22),st=STORIES[Math.random()*STORIES.length|0],sa=storyAns(st),ps=shuf(PAST).slice(0,4).map(parse),lk=shuf(LINK).slice(0,8),bk=shuf(BOOK).slice(0,8),wh=shuf(WHO).slice(0,2);
+ const sel=(id,o)=>`<select id="${id}" aria-label="Choose"><option value="">Choose…</option>${o.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`,bo=bank.map(w=>w.en).sort((a,b)=>a.localeCompare(b));
+ const rad=(id,o)=>shuf(o).map(x=>`<label class="o"><input type="radio" name="${id}" value="${esc(x)}">${esc(x)}</label>`).join('');
+ const Q=[];const add=(part,id,ans,show)=>Q.push({part,id,ans,show});
+ const h=(t,s)=>`<div><h3 style="font-size:25px;margin-top:20px">${t}</h3><p class="hint">${s}</p></div>`;
+ let H=`<h2>Practice test</h2><p>60 points. There's no clock. You see your answers at the end, so finish everything first. Practise your review separately.</p>`;
+ H+=h('Reading','Read the texts and choose the right answers.')+(()=>{const pk=i=>S.n?TREAD[i][Math.random()*2|0]:TREAD[i][1],A=pk(0),B=pk(1),no=Math.random()*5|0;let n=0;return[[A,A.q.filter((q,i)=>i!==no)],[B,B.q]].map(([x,qs])=>{const g=n;return rText(x,g+1)+qs.map(q=>{const id='r'+n++;Q.push({part:'Reading',id,rq:q,show:rShow(q)});return rQ(q,id,n,g)}).join('')}).join('')})();
+ H+=h('Words: fill in','Choose from the list. There are two words that you don\u2019t need.')+gaps.map((w,i)=>{add('Words','g'+i,[w.en],w.en);return`<div class="tq" id="q-g${i}"><p>${i+1}. ${gapIt(w.s,'…')}</p>${sel('g'+i,bo)}</div>`}).join('');
+ H+=h('Words: translate','Write the Dutch word in English.')+tr.map((w,i)=>{add('Words','t'+i,W.filter(x=>x.nl.some(n=>w.nl.includes(n))).map(x=>x.en),w.en);return`<div class="tq" id="q-t${i}"><p>${i+11}. ${gapIt(w.s,'('+esc(w.nl[0])+')')}</p><input type="text" id="t${i}" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`}).join('');
+ sa.forEach((x,i)=>add('Past tenses','y'+i,x.a,x.a[0]));
+ H+=h('Past simple or past continuous?','Write the verb in the right form.')+`<div class="tq"><b>${st.t}</b><p class="story">${storyHTML(st,'y')}</p><div id="q-y"></div></div>`+ps.map((x,i)=>{add('Past tenses','z'+i,x.a,x.a[0]);return`<div class="tq" id="q-z${i}"><p>${i+9}. ${x.q(`<u>(${esc(x.v)})</u>`)}</p><input type="text" id="z${i}" aria-label="Your answer" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`}).join('');
+ H+=h('Linking words','Choose the right one.')+lk.map((l,i)=>{add('Linking words','k'+i,[l[1]],l[1]);return`<div class="tq" id="q-k${i}"><p>${i+1}. ${esc(l[0]).replace('___','<u>…</u>')}</p>${sel('k'+i,shuf(l.slice(1,5)))}</div>`}).join('');
+ H+=h('Eye of the Storm','Choose the right answer.')+bk.map((b,i)=>{add('The book','b'+i,[b[1][0]],b[1][0]);return`<div class="tq" id="q-b${i}"><p><b>${i+1}. ${esc(b[0])}</b></p><div>${rad('b'+i,b[1])}</div></div>`}).join('')+wh.map((w,i)=>{add('The book','w'+i,[w[1]],w[1]);return`<div class="tq" id="q-w${i}"><p><b>${i+9}. Who could say this?</b> “${esc(w[0])}”</p><div>${rad('w'+i,[w[1],...shuf(PEOPLE.filter(p=>p!==w[1])).slice(0,3)])}</div></div>`}).join('');
+ work.innerHTML=`<div class="q">${H}<p id="un" aria-live="polite"></p><div><button class="go" id="fin">Check my test</button></div></div>`;
+ const val=q=>{if(q.rq){const a=rA(q.rq,q.id);return a.every(Boolean)?a.join(' '):''}const e=document.getElementById(q.id);return e?e.value:($(`input[name="${q.id}"]:checked`)||{}).value||''};let warned=0;
+ $('#fin').onclick=()=>{const em=Q.filter(q=>!val(q).trim()).length;if(em&&!warned){warned=1;$('#un').textContent=`You haven't answered ${em} ${em===1?'question':'questions'} yet. Go back and try, or press the button again to check it anyway.`;return}
+  S.n=(S.n||0)+1;save();
+  const R={};let sy='';Q.forEach(q=>{const ok=q.rq?rOK(q.rq,q.id):same(val(q),q.ans);if(q.rq)rLock(q.id);const z=R[q.part]??=[0,0];z[1]+=q.rq?rMax(q.rq):1;z[0]+=q.rq?rPts(q.rq,q.id):ok?1:0;const e=document.getElementById(q.id),b=$('#q-'+q.id);if(e){e.className=ok?'r':'w';e.disabled=true}else $$(`input[name="${q.id}"]`).forEach(x=>x.disabled=true);
+   if(q.id[0]==='y'){if(!ok)sy+=`<li>Gap ${+q.id.slice(1)+1}: <strong>${esc(q.show)}</strong></li>`}else b.insertAdjacentHTML('beforeend',`<p class="fb ${ok?'r':'w'}">${q.rq&&q.rq.wn?rMsg(q.rq,q.id)+' ':''}${ok?(q.rq&&q.rq.wn?'':'Right.'):`The answer is <strong>${esc(q.show)}</strong>${/[.,]$/.test(q.show)?'':'.'}`}${q.rq&&!ok?' '+esc(rWhy(q.rq)):''}</p>`)});
+  $('#q-y').innerHTML=sy?`<div class="fb w"><ul style="margin:0;padding-left:20px">${sy}</ul></div>`:'<p class="fb r">All right.</p>';
+  const to={'Reading':'reading','Words':'words-nl','Past tenses':'past','Linking words':'linking','The book':'book'},E=Object.entries(R),tot=E.reduce((n,x)=>n+x[1][0],0),lo=E.slice().sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1])[0];
+  work.insertAdjacentHTML('afterbegin',`<div class="gap" id="res" tabindex="-1" style="background:var(--soft);padding:22px;border-radius:16px"><h2>${tot} of 60 points</h2>${E.map(([n,x])=>`<div class="meter" style="color:var(--ink)"><span style="width:8.5em">${n}</span><span class="bar" style="background:var(--bg)"><i style="width:${x[0]/x[1]*100}%"></i></span><b>${x[0]} / ${x[1]}</b></div>`).join('')}<p>${tot===60?'Everything right. You\u2019re in the eye of the storm.':`You can win the most points with: <strong>${lo[0]}</strong>. Your answers are below.`}</p><div class="row">${tot===60?'':`<button class="go" data-to="${to[lo[0]]}">Practise that now</button>`}<button id="nt">New test</button></div></div>`);
+  $('#fin').hidden=true;$('#un').textContent='';$('#nt').onclick=()=>{testView();scrollTo(0,0)};$('#res').scrollIntoView();$('#res').focus()}}
+const VIEWS={'words-en':()=>wordsView(0),'words-nl':()=>wordsView(1),past:pastView,linking:linkView,reading:readView,book:bookView,review:reviewView,test:testView};
+function show(v){const f=VIEWS[v];$('#head').hidden=$('#v-home').hidden=!!f;$('#v-work').hidden=!f;if(f)f();else home();scrollTo(0,0)}
+addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b){const t=b.dataset.to;if(location.hash.slice(1)===t)show(t);else location.hash=t}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('#wipe').onclick=()=>{$('#sure').hidden=false};$('#wn').onclick=()=>{$('#sure').hidden=true};$('#wy').onclick=()=>{S={w:{},d:{},r:['','',''],c:[]};save();$('#sure').hidden=true;home()};
+show(location.hash.slice(1));
+}
+</script></body></html>
